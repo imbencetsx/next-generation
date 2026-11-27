@@ -1,0 +1,846 @@
+<!doctype html>
+<!--
+  MineScript bemutató. Megnyitás: a fájl közvetlenül a böngészőben (presentation/index.html).
+  Lapozás: → vagy D előre, ← vagy A vissza; F: teljes képernyő. A dia sorszáma a címsorban (#5) marad.
+  A képek a projekt public/ mappájából jönnek (../...), ezért a mappát a repóban kell hagyni.
+
+  Szerkesztés:
+  - Egy dia egy <section class="slide">. data-title: a böngészőlap címe; data-chapter: a lábléc felirata;
+    data-chrome="off": lábléc nélküli, teljes képes dia. A .divider dia aranyat kap a haladásjelzőn.
+  - Pixel art helye: <div class="art" data-art="mit" data-size="méret">. Ha kész, tegyél bele egy
+    <img src="art/….png" alt="…">-t (a presentation/art mappába); a keret és a felirat magától eltűnik.
+  - Képernyőkép helye: a .shot belsejébe <img src="shots/….png" alt="…">; a .pin tűket utána igazítsd.
+  - Ikon: <i class="ico" data-icon="trophy"></i> (a nevek az icons.js-ben).
+  - Térkép: <div data-map="térképfájl" data-explored="maszk, x = felfedezett"> egy .map-figure-ben;
+    jegyzet: <span class="annot" style="--x: 5; --y: 1">szöveg</span>.
+  - MineScript: <pre class="code" data-minescript data-active="7">; sorvégi jegyzet: „ #> szöveg”.
+  - A .rise elemek lépcsőzetesen jelennek meg.
+-->
+<html lang="hu">
+  <head>
+    <base href="/presentation/" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MineScript</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Google+Sans:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600&family=Tiny5&display=swap"
+    />
+    <link rel="stylesheet" href="deck.css" />
+  </head>
+  <body>
+    <main class="stage" aria-live="polite">
+      <!-- Lábléc: a járat a robottal, a fejezet és az oldalszám (a borítón, az elválasztókon és a záráson rejtve) -->
+      <footer class="chrome" aria-hidden="true">
+        <div class="progress"></div>
+        <div class="chrome-meta">
+          <p class="eyebrow" data-chapter-label></p>
+          <p class="page-number" data-page></p>
+        </div>
+      </footer>
+
+      <!-- ============================================================ 01 Borító -->
+      <section class="slide cover" data-title="Borító" data-chrome="off">
+        <div class="scene scene-ore" data-sky></div>
+        <img class="cover-logo rise" src="../logo.svg" alt="MineScript logó" />
+        <h1 class="cover-title rise">MineScript</h1>
+        <p class="cover-sub rise">Egy robot, aki pontosan azt csinálja, amit leírsz neki. Se többet, se kevesebbet.</p>
+        <div class="cover-meta rise">
+          <span class="pf badge" data-tone="gold">NextGen</span>
+          <span class="pf badge">BIT</span>
+        </div>
+        <div class="ground" style="position: absolute; left: 0; right: 0; bottom: 0" aria-hidden="true">
+          <i class="robot ground-walker" data-dir="e"></i>
+        </div>
+      </section>
+
+      <!-- ============================================================ 02 Kérdés -->
+      <section class="slide" data-title="Kezdjük egy kérdéssel" data-chapter="Bevezető">
+        <div class="duo duo-flip">
+          <div>
+            <p class="eyebrow rise">Kezdjük egy kérdéssel</p>
+            <h2 class="title-xl rise" style="margin-top: 24px">
+              Hogyan tanítasz meg egy robotot <span class="gold">aranyat bányászni</span>?
+            </h2>
+            <p class="lead rise">
+              A mi válaszunk: <strong>adsz neki egy saját nyelvet</strong>, egy bányát, és megnézed, ki írja meg a
+              legjobb programot.
+            </p>
+          </div>
+          <div
+            class="art rise"
+            data-art="A robot gondolkodik, kérdőjellel a feje fölött"
+            data-size="48×48 px"
+            style="--w: 384px; --h: 384px"
+          >
+            <img src="art/thinking_robot_48x48.png" alt="Gondolkodó robot kérdőjellel" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 03 Elválasztó: Mit csináltunk -->
+      <section class="slide divider" data-title="Mit csináltunk" data-chrome="off">
+        <div class="scene" data-sky></div>
+        <span class="divider-num rise">01</span>
+        <h2 class="title-xl rise">Mit csináltunk</h2>
+        <p class="lead rise">A bánya, a nyelv, és minden, ami köré épült.</p>
+        <div class="mine-strip"></div>
+      </section>
+
+      <!-- ============================================================ 04 A bánya -->
+      <section class="slide" data-title="Ez itt a bánya" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Ez itt a bánya.</h2>
+        <p class="lead rise" style="max-width: 60ch">
+          A játékos programot ír, a robot pedig sorról sorra végrehajtja: lép, fordul, benéz maga elé, és ha aranyat
+          talál, kibányássza.
+        </p>
+        <div class="spacer"></div>
+        <figure class="map-figure rise" style="margin: auto 0">
+          <div
+            data-map="7 12
+############
+#....^#..@.#
+#.@...#....#
+#.....#.#..#
+#.....@.#@.#
+#..@..#....#
+############"
+            data-explored=".....x......
+.....x......
+.....x......
+.xxxxxx.....
+............
+............
+............"
+          ></div>
+          <span class="annot" style="--x: 5; --y: 1">a robot <em>észak felé néz</em></span>
+          <span class="annot" style="--x: 6; --y: 2">fal <em>ide nem léphet</em></span>
+          <span class="annot" style="--x: 3; --y: 3">itt már járt <em>felfedezett mező</em></span>
+          <span class="annot" style="--x: 6; --y: 4">arany! <em>ezért vagyunk itt</em></span>
+          <span class="annot" style="--x: 9; --y: 5">ide még nem nézett be</span>
+        </figure>
+      </section>
+
+      <!-- ============================================================ 05 A nyelv -->
+      <section class="slide" data-title="Ez itt a nyelv" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Ez itt a nyelv.</h2>
+        <p class="lead rise" style="max-width: none">
+          Egy sor, egy utasítás. Pontosan egy szóköz. A behúzás a blokk. <strong>Ennyi.</strong>
+        </p>
+        <div class="spacer"></div>
+        <pre class="code rise" data-minescript data-active="7" style="font-size: 22px">
+set count to 0
+set fal to isThere 1 #> van előtte fal?
+set megy to not fal
+while megy #> amíg mehet, megy
+  set arany to isThere 2 #> arany van előtte?
+  if arany
+    step forward 1 #> épp ez a sor fut
+    mine here #> itt bányászik
+    set count to count + 1
+  else
+    step forward 1
+  set fal to isThere 1
+  set megy to not fal
+print count #> a folyosón kiírja: 3</pre>
+      </section>
+
+      <!-- ============================================================ 06 Az öt funkció -->
+      <section class="slide" data-title="Öt funkció" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Mind az öt kötelező funkció megvan.</h2>
+        <p class="lead rise">A kiírás 3. pontja, állomásról állomásra.</p>
+        <div class="stations">
+          <div class="station rise">
+            <div class="art" data-art="Lakat / kulcs" data-size="32×32 px">
+              <img src="art/lock_32x32.png" alt="Lakat" />
+            </div>
+            <span class="station-num">3.1</span>
+            <h3>Belépés</h3>
+            <p>Fiók felhasználónévvel és jelszóval. Bejelentkezés nélkül nincs bánya.</p>
+          </div>
+          <div class="station rise">
+            <div class="art" data-art="Térkép ecsettel" data-size="32×32 px">
+              <img src="art/map_brush_32x32.png" alt="Térkép ecsettel" />
+            </div>
+            <span class="station-num">3.2</span>
+            <h3>Térképek</h3>
+            <p>Rajzolva vagy szövegként. Csak érvényes pálya menthető.</p>
+          </div>
+          <div class="station rise">
+            <div class="art" data-art="Kódtekercs" data-size="32×32 px">
+              <img src="art/code_scroll_32x32.png" alt="Kódtekercs" />
+            </div>
+            <span class="station-num">3.3</span>
+            <h3>Kód</h3>
+            <p>Kiemelés, javaslatok, és magyarul megmondja, mi a hiba.</p>
+          </div>
+          <div class="station rise">
+            <div class="art" data-art="Futó robot / play" data-size="32×32 px">
+              <img src="art/running_robot_32x32.png" alt="Futó robot" />
+            </div>
+            <span class="station-num">3.4</span>
+            <h3>Futtatás</h3>
+            <p>Lassítva, soronként. Látszik, merre jár és mit fedezett fel.</p>
+          </div>
+          <div class="station rise">
+            <div class="art" data-art="Kupa aranyrögökkel" data-size="32×32 px">
+              <img src="art/trophy_32x32.png" alt="Kupa" />
+            </div>
+            <span class="station-num">3.5</span>
+            <h3>Ranglista</h3>
+            <p>Pályánként. Több arany nyer, aztán a kevesebb lépés.</p>
+          </div>
+        </div>
+        <div class="ground stations-ground rise" aria-hidden="true">
+          <i class="robot ground-walker" data-dir="e"></i>
+        </div>
+      </section>
+
+      <!-- ============================================================ 07 Munkapad -->
+      <section class="slide" data-title="Munkapad" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Itt történik minden.</h2>
+        <div class="screen">
+          <div class="shot rise" style="aspect-ratio: 2000 / 1252; height: 100%; width: auto; justify-self: center">
+            <img src="shots/workbench.png" alt="A munkapad futás közben" />
+            <span class="pin" style="left: 38%; top: 38%">1</span>
+            <span class="pin" style="left: 44%; top: 11%">2</span>
+            <span class="pin" style="left: 88%; top: 22%">3</span>
+            <span class="pin" style="left: 42%; top: 75%">4</span>
+            <span class="pin" style="left: 32%; top: 18%">5</span>
+          </div>
+          <div class="legend rise">
+            <span><b class="pin">1</b>kódszerkesztő</span>
+            <span><b class="pin">2</b>futtatás, lépés, sebesség</span>
+            <span><b class="pin">3</b>a térkép a robottal</span>
+            <span><b class="pin">4</b>konzol és változók</span>
+            <span><b class="pin">5</b>idővonal: vissza lehet tekerni</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 08 Térképszerkesztő -->
+      <section class="slide" data-title="Térképszerkesztő" data-chapter="01 · Mit csináltunk">
+        <div class="duo" style="grid-template-columns: 640px 1fr">
+          <div>
+            <h2 class="title rise">Pályát is rajzolhatsz.</h2>
+            <p class="lead rise">
+              Kiválasztod a méretet, és ecsetekkel rakod le a falat, az aranyat és a robotot. Ha a pálya hibás, nem
+              menthető el, és egy rossz import sem írja felül a meglévőt.
+            </p>
+            <div class="brush-row rise">
+              <span class="brush"
+                ><i class="tile" style="background-image: url(../sprites/empty-dirt.png)"></i
+                ><kbd>.</kbd>kamra</span
+              >
+              <span class="brush"
+                ><i class="tile" style="background-image: url(../sprites/empty-dirt.png)"
+                  ><b class="gold-sprite"></b></i
+                ><kbd>@</kbd>arany</span
+              >
+              <span class="brush"
+                ><i class="tile" style="background-image: url(../sprites/wall.png)"></i><kbd>#</kbd>fal</span
+              >
+              <span class="brush"
+                ><i class="tile" style="background-image: url(../sprites/empty-dirt.png)"
+                  ><i class="robot" data-dir="e" style="--size: 64px"></i></i
+                ><kbd>&gt;</kbd>robot</span
+              >
+            </div>
+          </div>
+          <div class="shot rise" style="aspect-ratio: 1668 / 1936; height: 100%; width: auto; justify-self: center">
+            <img src="shots/map-editor.png" alt="A térképszerkesztő" />
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ Extrák -->
+      <section class="slide" data-title="Extrák" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Amit senki nem kért, de megcsináltuk.</h2>
+        <div class="spacer"></div>
+        <ul class="lines">
+          <li class="rise">
+            <i class="ico" data-icon="clock"></i>
+            <h3>Idővonal</h3>
+            <p>Egy futás bármelyik pillanata visszanézhető: robot, konzol, változók.</p>
+          </li>
+          <li class="rise">
+            <i class="ico" data-icon="eye"></i>
+            <h3>Szellemrobot</h3>
+            <p>Az első helyezett útja áttetszően fut a tiéd mellett.</p>
+          </li>
+          <li class="rise">
+            <i class="ico" data-icon="robot"></i>
+            <h3>Saját robot</h3>
+            <p>B4LÁZ5, L3V1 vagy B3NC3, a fiókodhoz mentve.</p>
+          </li>
+          <li class="rise">
+            <i class="ico" data-icon="heart"></i>
+            <h3>Kedvelések</h3>
+            <p>Szív a pályákon; a szerző látja, kinek tetszett.</p>
+          </li>
+          <li class="rise">
+            <i class="ico" data-icon="globe"></i>
+            <h3>Magyar és angol</h3>
+            <p>A nyelv a fiókhoz mentődik, minden eszközön ugyanaz.</p>
+          </li>
+          <li class="rise">
+            <i class="ico" data-icon="smartphone"></i>
+            <h3>Telefonon is</h3>
+            <p>Kis képernyőn a szerkesztők fülekre bomlanak.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ============================================================ Architektúra -->
+      <section class="slide" data-title="Egy motor" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Egy motor, két helyen.</h2>
+        <div class="arch">
+          <div class="arch-side rise">
+            <h3>Böngésző</h3>
+            <p>Itt írod a kódot és itt nézed a robotot. A felület csak kirajzolja, amit a motor mond.</p>
+          </div>
+          <div class="arch-bridge rise" aria-hidden="true"><span></span></div>
+          <div class="arch-core pf rise" data-tone="gold">
+            <div class="art" data-art="A motor: kis bányagépezet fogaskerékkel" data-size="48×48 px">
+              <img src="art/mining_engine_48x48.png" alt="Bányagépezet fogaskerékkel" />
+            </div>
+            <h3>lib/</h3>
+            <div class="arch-pipe">
+              szkenner <i class="ico" data-icon="chevron-right"></i> elemző
+              <i class="ico" data-icon="chevron-right"></i> fordító
+              <i class="ico" data-icon="chevron-right"></i> értelmező
+            </div>
+            <p class="eyebrow">React, DOM és adatbázis nélkül</p>
+          </div>
+          <div class="arch-bridge rise" aria-hidden="true"><span></span></div>
+          <div class="arch-side right rise">
+            <h3>Szerver</h3>
+            <p>Fiókok, pályák, ranglista a Convexben. Az eredményt nem elhiszi, hanem újraszámolja.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ Ranglista -->
+      <section class="slide" data-title="Ranglista" data-chapter="01 · Mit csináltunk">
+        <div class="duo">
+          <div class="podium rise" aria-hidden="true">
+            <div class="podium-step" data-place="2">
+              <i class="robot" data-dir="s" data-bob style="--size: 160px"></i>
+              <div class="podium-block">
+                <span class="medal" data-place="2">2</span>
+                <span class="podium-name">B4LÁZ5</span>
+              </div>
+            </div>
+            <div class="podium-step" data-place="1">
+              <i class="robot cheer" data-dir="s" data-skin="bence" style="--size: 160px"></i>
+              <div class="podium-block">
+                <span class="medal" data-place="1">1</span>
+                <span class="podium-name">B3NC3</span>
+              </div>
+            </div>
+            <div class="podium-step" data-place="3">
+              <i class="robot" data-dir="s" data-skin="levi" data-bob style="--size: 160px"></i>
+              <div class="podium-block">
+                <span class="medal" data-place="3">3</span>
+                <span class="podium-name">L3V1</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p class="eyebrow rise">Ranglista</p>
+            <h2 class="title-xl rise" style="margin-top: 20px">A szerver nem hisz nekünk.</h2>
+            <p class="lead rise">
+              Minden futás után a szerver <strong>ugyanazzal a motorral újrafuttatja</strong> a programot a tárolt
+              pályán. Csak az az eredmény kerül fel, amit ő is kiszámolt.
+            </p>
+            <p class="lead rise">Több arany nyer. Egyenlő aranynál a kevesebb lépés.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 12 Számokban -->
+      <!-- A számok a repóból, 2026-11-23: bun test (1501) + vitest (180), git log (47). -->
+      <section class="slide" data-title="Számokban" data-chapter="01 · Mit csináltunk">
+        <div class="numbers">
+          <p class="rise"><b>1681</b> teszt.</p>
+          <p class="rise"><b>9</b> beépített pálya.</p>
+          <p class="rise"><b>1000</b> sor futásonként, egy se több.</p>
+          <p class="rise"><b>3</b> nap, <b>47</b> commit,</p>
+          <p class="rise quiet">és egy robot, aki egyszer sem fáradt el.</p>
+        </div>
+      </section>
+
+      <!-- ============================================================ Elválasztó: Design -->
+      <section class="slide divider" data-title="Design" data-chrome="off">
+        <div class="scene" data-sky></div>
+        <span class="divider-num rise">02</span>
+        <h2 class="title-xl rise">Design</h2>
+        <p class="lead rise">Két szín, pixelkeretek és saját kézzel rajzolt sprite-ok.</p>
+        <div class="mine-strip"></div>
+      </section>
+
+      <!-- ============================================================ Designnyelv -->
+      <section class="slide design-slide" data-title="Designnyelv" data-chapter="02 · Design">
+        <div class="design-head">
+          <div>
+            <p class="eyebrow rise">Tervrajz · Specifikáció</p>
+            <h2 class="title rise" style="margin-top: 12px">Két szín, négy betű, éles pixelkeretek.</h2>
+          </div>
+          <div class="wb-scatter rise" aria-hidden="true">
+            <img src="art/lock_32x32.png" alt="" />
+            <img src="art/map_brush_32x32.png" alt="" />
+            <img src="art/code_scroll_32x32.png" alt="" />
+            <img src="art/trophy_32x32.png" alt="" />
+            <img src="art/mining_engine_48x48.png" alt="" />
+            <i class="robot" data-dir="s" data-skin="bence" data-bob style="--size: 64px"></i>
+          </div>
+        </div>
+
+        <div class="spec-board">
+          <div class="spec-box pf rise">
+            <span class="eyebrow">01 · Tipográfia</span>
+            <div class="font-specimens">
+              <div class="font-row">
+                <span class="font-sample" style="font-family: var(--font-tiny); font-size: 46px">Tiny5 · 01</span>
+                <small>Címek, számok</small>
+              </div>
+              <div class="font-row">
+                <span class="font-sample" style="font-family: var(--font-pixel); font-size: 32px">Pixelify Sans</span>
+                <small>Gombok, felület</small>
+              </div>
+              <div class="font-row">
+                <span class="font-sample" style="font-family: var(--font-read); font-size: 25px">Google Sans</span>
+                <small>Leírások, hibák</small>
+              </div>
+              <div class="font-row">
+                <span class="font-sample" style="font-family: var(--font-mono); font-size: 24px">step forward 1</span>
+                <small>Geist Mono · kód</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-box pf rise">
+            <span class="eyebrow">02 · Színrendszer</span>
+            <div class="color-specimens">
+              <div class="swatch-line">
+                <i style="background: #141414"></i>
+                <b>#141414</b>
+                <span>Háttér</span>
+              </div>
+              <div class="swatch-line">
+                <i style="background: #1b1b1b"></i>
+                <b>#1B1B1B</b>
+                <span>Kártya</span>
+              </div>
+              <div class="swatch-line">
+                <i style="background: #eae7dd"></i>
+                <b>#EAE7DD</b>
+                <span>Szöveg · keret</span>
+              </div>
+              <div class="swatch-line">
+                <i style="background: #f0a700"></i>
+                <b>#F0A700</b>
+                <span>Arany · fő gomb</span>
+              </div>
+              <div class="swatch-line">
+                <i style="background: #8c342b"></i>
+                <b>#8C342B</b>
+                <span>Tégla · csak hiba</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="spec-box pf rise" data-tone="gold">
+            <span class="eyebrow">03 · Keretek és elemek</span>
+            <div class="ui-specimens">
+              <div class="ui-row">
+                <span class="pf btn" style="padding: 12px 24px; font-size: 24px">
+                  <i class="ico" data-icon="play"></i>Futtatás
+                </span>
+                <span class="pf badge">Alap keret</span>
+                <span class="pf badge" data-tone="gold">Aktív</span>
+              </div>
+              <div class="spec-err">
+                <i class="ico" data-icon="warning-diamond"></i>
+                <span>E_BEDROCK_HIT · Csak hibánál</span>
+              </div>
+              <p class="spec-note">Kilencszeletes SVG-keret (`--u: 3px`), nulla `border-radius`, éles sarkok.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="wb-tray rise" aria-hidden="true">
+          <span class="eyebrow">Munkaasztal · elemek</span>
+          <div class="wb-items">
+            <i class="robot" data-dir="s" style="--size: 56px"></i>
+            <i class="robot" data-dir="e" data-skin="levi" style="--size: 56px"></i>
+            <i class="robot" data-dir="s" data-skin="bence" style="--size: 56px"></i>
+            <span class="wb-tile" style="background-image: url(../sprites/wall.png)"></span>
+            <span class="wb-tile" style="background-image: url(../sprites/empty-dirt.png)">
+              <b class="gold-sprite"></b>
+            </span>
+            <span class="wb-tile" style="background-image: url(../sprites/full_dirt.png)"></span>
+            <span class="wb-tile" style="background-image: url(../sprites/timber-beam.png)"></span>
+            <img src="art/thinking_robot_48x48.png" alt="" />
+            <i class="ico" data-icon="heart"></i>
+            <i class="ico" data-icon="zap"></i>
+            <i class="ico" data-icon="trophy"></i>
+            <i class="ico" data-icon="server"></i>
+            <i class="ico" data-icon="git-branch"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ Kézzel rajzolva -->
+      <section class="slide" data-title="Kézzel rajzolva" data-chapter="02 · Design">
+        <div class="craft-head">
+          <div>
+            <p class="eyebrow rise">100% human made</p>
+            <h2 class="title-xl rise" style="margin-top: 20px; max-width: 18ch">
+              Az összes pixel art <span class="gold">kézzel készült</span>.
+            </h2>
+            <p class="lead rise" style="max-width: 48ch">
+              Ezt az emberiségünket tisztán vállaljuk ebben az AI-őrült világban. Minden csempe, aranyrög, bányafa és a
+              robotok minden képkockája saját kézzel rajzolt munka.
+            </p>
+          </div>
+          <div class="no-ai-stamp pf rise" aria-hidden="true">
+            <i class="robot" data-dir="s" data-skin="bence" data-bob style="--size: 160px"></i>
+            <div class="no-ai-crossed">
+              <span>AI ART</span>
+              <i class="ico no-ai-x" data-icon="close"></i>
+            </div>
+            <span class="eyebrow no-ai-sub">AI ART MENTES · 100% EMBERI</span>
+          </div>
+        </div>
+        <div class="craft-row rise" aria-hidden="true">
+          <div class="craft-item">
+            <i class="robot" data-dir="s" data-bob style="--size: 144px"></i>
+            <span>B4LÁZ5</span>
+          </div>
+          <div class="craft-item">
+            <i class="robot" data-dir="s" data-skin="bence" data-bob style="--size: 144px"></i>
+            <span>B3NC3</span>
+          </div>
+          <div class="craft-item">
+            <i class="robot" data-dir="s" data-skin="levi" data-bob style="--size: 144px"></i>
+            <span>L3V1</span>
+          </div>
+          <div class="craft-item">
+            <span
+              class="craft-sprite"
+              style="position: relative; background: url(../sprites/empty-dirt.png) 0 0 / 100% 100%"
+            >
+              <b class="gold-sprite" style="position: absolute; inset: 0"></b>
+            </span>
+            <span>Arany</span>
+          </div>
+          <div class="craft-item">
+            <img class="craft-sprite" src="../sprites/wall.png" alt="Fal" />
+            <span>Fal</span>
+          </div>
+          <div class="craft-item">
+            <img class="craft-sprite" src="../sprites/empty-dirt.png" alt="Kiásott föld" />
+            <span>Járat</span>
+          </div>
+          <div class="craft-item">
+            <img class="craft-sprite" src="../sprites/full_dirt.png" alt="Tömör föld" />
+            <span>Föld</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ Elválasztó: Hogyan dolgoztunk -->
+      <section class="slide divider" data-title="Hogyan dolgoztunk" data-chrome="off">
+        <div class="scene" data-sky></div>
+        <span class="divider-num rise">03</span>
+        <h2 class="title-xl rise">Hogyan dolgoztunk</h2>
+        <p class="lead rise">Hárman, három nap alatt, egy közös leírás mentén.</p>
+        <div class="mine-strip"></div>
+      </section>
+
+      <!-- ============================================================ 14 Csapat -->
+      <section class="slide" data-title="A csapat" data-chapter="03 · Hogyan dolgoztunk">
+        <h2 class="title rise">Mi vagyunk a robotok.</h2>
+        <p class="lead rise">Mindenki kapott egyet a játékban is.</p>
+        <div class="crew">
+          <div class="rise">
+            <div class="crew-figures">
+              <i class="robot" data-dir="s" data-bob></i>
+              <div class="art" data-art="Portré" data-size="40×40 px">
+                <img src="art/engineer_portrait_40x40.png" alt="B4LÁZ5 portré" />
+              </div>
+            </div>
+            <div class="crew-text">
+              <h3>B4LÁZ5</h3>
+              <p>Kókai Balázs · A backendet és a motort építette, erősítette.</p>
+            </div>
+          </div>
+          <div class="rise">
+            <div class="crew-figures">
+              <i class="robot" data-dir="s" data-skin="bence" data-bob></i>
+              <div class="art" data-art="Portré" data-size="40×40 px">
+                <img src="art/miner_portrait_40x40.png" alt="B3NC3 portré" />
+              </div>
+            </div>
+            <div class="crew-text">
+              <h3>B3NC3</h3>
+              <p>Tóth Bence · Csapatvezetés, grafika és frontend fejlesztés.</p>
+            </div>
+          </div>
+          <div class="rise">
+            <div class="crew-figures">
+              <i class="robot" data-dir="s" data-skin="levi" data-bob></i>
+              <div class="art" data-art="Portré" data-size="40×40 px">
+                <img src="art/explorer_portrait_40x40.png" alt="L3V1 portré" />
+              </div>
+            </div>
+            <div class="crew-text">
+              <h3>L3V1</h3>
+              <p>Levi · A motor tesztelése, tesztesetek írása.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 15 Idővonal -->
+      <section class="slide" data-title="Három nap" data-chapter="03 · Hogyan dolgoztunk">
+        <h2 class="title rise">Három nap a bányában.</h2>
+        <p class="lead rise">A commitokból összerakva.</p>
+        <div class="shaft rise">
+          <div class="day">
+            <span class="eyebrow">Előtte</span>
+            <span class="day-date">11.05.</span>
+            <ul>
+              <li>Repó és README</li>
+              <li>A kiírás közös átolvasása</li>
+            </ul>
+          </div>
+          <div class="day">
+            <span class="eyebrow gold">1. nap</span>
+            <span class="day-date">11.06.</span>
+            <ul>
+              <li>Munkapad, szimulátor, dokumentáció</li>
+              <li>Tesztek a kiírásból</li>
+              <li>Egymenetes elemző, hibakódok</li>
+              <li>Pixel art térkép, Convex, belépés</li>
+            </ul>
+          </div>
+          <div class="day">
+            <span class="eyebrow gold">2. nap</span>
+            <span class="day-date">11.07.</span>
+            <ul>
+              <li>Két nyelv, profiloldal</li>
+              <li>Térképszerkesztő</li>
+              <li>Kezdőlap, közzététel, ranglista</li>
+            </ul>
+          </div>
+          <div class="day">
+            <span class="eyebrow gold">3. nap</span>
+            <span class="day-date">11.08.</span>
+            <ul>
+              <li>Piszkozatok, magyar hibaüzenetek</li>
+              <li>Kedvelések, mobilnézet</li>
+              <li>Idővonal, szellemrobot, robotválasztó</li>
+              <li>Éles telepítés</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 16 Munkamódszer -->
+      <section class="slide" data-title="Munkamódszer" data-chapter="03 · Hogyan dolgoztunk">
+        <h2 class="title rise">Előbb a szabály, aztán a kód.</h2>
+        <p class="lead rise">
+          A kiírás minden mondatából teszt lett, mielőtt a motorhoz nyúltunk. Ahol a PDF nem volt egyértelmű, közösen
+          döntöttünk, és leírtuk.
+        </p>
+        <div class="chain">
+          <div class="chain-step rise">
+            <h3><i class="ico" data-icon="file-text"></i>Kiírás</h3>
+            <p>Minden szabály kigyűjtve.</p>
+          </div>
+          <span class="chain-arrow rise"><i class="ico" data-icon="chevron-right"></i></span>
+          <div class="chain-step rise">
+            <h3><i class="ico" data-icon="book-open"></i>AGENTS.md</h3>
+            <p>Egy leírás embernek és AI-nak.</p>
+          </div>
+          <span class="chain-arrow rise"><i class="ico" data-icon="chevron-right"></i></span>
+          <div class="chain-step rise">
+            <h3><i class="ico" data-icon="test-tube"></i>Teszt</h3>
+            <p>A várt eredmény a PDF-ből.</p>
+          </div>
+          <span class="chain-arrow rise"><i class="ico" data-icon="chevron-right"></i></span>
+          <div class="chain-step rise">
+            <h3><i class="ico" data-icon="code"></i>Motor</h3>
+            <p>A szabályok a lib/-ben élnek.</p>
+          </div>
+          <span class="chain-arrow rise"><i class="ico" data-icon="chevron-right"></i></span>
+          <div class="chain-step rise">
+            <h3><i class="ico" data-icon="git-pull-request"></i>PR</h3>
+            <p>Átnézés után a main-be.</p>
+          </div>
+        </div>
+        <div class="git rise">
+          <svg width="760" height="110" viewBox="0 0 760 110" shape-rendering="crispEdges" aria-hidden="true">
+            <!-- main (fehér) és a fejlesztőág (arany); minden ág egy PR-ral tér vissza -->
+            <path
+              d="M60 25V83H250V25M250 25V83H530V25M530 25V83H730V25"
+              stroke="#f0a700"
+              stroke-width="6"
+              fill="none"
+            />
+            <rect x="0" y="22" width="760" height="6" fill="#eae7dd" />
+            <g fill="#f0a700">
+              <rect x="108" y="71" width="24" height="24" />
+              <rect x="168" y="71" width="24" height="24" />
+              <rect x="318" y="71" width="24" height="24" />
+              <rect x="378" y="71" width="24" height="24" />
+              <rect x="438" y="71" width="24" height="24" />
+              <rect x="618" y="71" width="24" height="24" />
+            </g>
+            <g fill="#eae7dd">
+              <rect x="48" y="13" width="24" height="24" />
+              <rect x="238" y="13" width="24" height="24" />
+              <rect x="518" y="13" width="24" height="24" />
+              <rect x="718" y="13" width="24" height="24" />
+            </g>
+          </svg>
+          <p>
+            Bence koordinálta a csapatot, rajzolta a grafikákat és építette a frontendet, Balázs a backendet és a motort
+            fejlesztette, Levi pedig tesztelte a motort és megírta hozzá a teszteket.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================================ 17 AI -->
+      <section class="slide" data-title="AI" data-chapter="03 · Hogyan dolgoztunk">
+        <h2 class="title rise">Az AI segített, de nem helyettünk dolgozott.</h2>
+        <p class="lead rise" style="max-width: 52ch">
+          Minden modell kapott egy szerepet, abban, amiben előzetesen a legjobbnak láttuk. Claude Code, Codex és Cursor,
+          T3 Code-dal összehangolva.
+        </p>
+        <div class="trio">
+          <div class="rise">
+            <span class="eyebrow">Claude Code</span>
+            <h3>Opus 5.5</h3>
+            <p class="does">Frontend hibák, a design összehangolása.</p>
+            <p>Jól rendbe tesz egy meglévő felületet.</p>
+          </div>
+          <div class="rise">
+            <span class="eyebrow">Codex</span>
+            <h3>GPT 6.1 Sol</h3>
+            <p class="does">Kód review, tesztek írása.</p>
+            <p>Jól érti a kódbázis logikáját.</p>
+          </div>
+          <div class="rise">
+            <span class="eyebrow">Cursor</span>
+            <h3>Gemini 3.8 Flash</h3>
+            <p class="does">Dokumentáció, tesztfuttatás, kommentek.</p>
+            <p>Meglepően érthetően magyaráz.</p>
+          </div>
+        </div>
+        <p class="honest rise">
+          <i class="ico" data-icon="warning-diamond"></i>
+          <span
+            ><b class="brick-text">Ahol elakadt:</b> a nyelv szintaxisát nem értette meg magától, azt nekünk kellett
+            pontosan elmagyarázni. Két tesztje lehetetlen volt, azokat kitöröltük.</span
+          >
+        </p>
+      </section>
+
+      <!-- ============================================================ Nehézségek -->
+      <section class="slide" data-title="Nehézségek" data-chapter="03 · Hogyan dolgoztunk">
+        <h2 class="title rise">Ami nehéz volt.</h2>
+        <div class="pains-head rise">
+          <span class="eyebrow brick-text">A gond</span>
+          <span></span>
+          <span class="eyebrow gold">Amit tettünk ellene</span>
+        </div>
+        <ul class="lines pains">
+          <li class="rise">
+            <span class="pain"
+              ><i class="ico" data-icon="bug"></i>Szóközök, behúzás, lépésszámlálás: rengeteg apró eset</span
+            >
+            <i class="ico" data-icon="chevron-right"></i>
+            <span class="fix">Tesztet írtunk minden szabályra</span>
+          </li>
+          <li class="rise">
+            <span class="pain"
+              ><i class="ico" data-icon="warning-diamond"></i>A kiírás néhol nem egyértelmű, például az else
+              behúzása</span
+            >
+            <i class="ico" data-icon="chevron-right"></i>
+            <span class="fix">A mintaprogramot követtük, és leírtuk a döntést</span>
+          </li>
+          <li class="rise">
+            <span class="pain"><i class="ico" data-icon="shield"></i>A böngészőből küldött pontszám hamisítható</span>
+            <i class="ico" data-icon="chevron-right"></i>
+            <span class="fix">A szerver ugyanazzal a motorral újrafuttat</span>
+          </li>
+          <li class="rise">
+            <span class="pain"><i class="ico" data-icon="smartphone"></i>Telefonon nem fért el a sok panel</span>
+            <i class="ico" data-icon="chevron-right"></i>
+            <span class="fix">Mobilon a szerkesztők fülekre bomlanak</span>
+          </li>
+          <li class="rise">
+            <span class="pain"><i class="ico" data-icon="zap"></i>Az animáció nem befolyásolhatja a pontozást</span>
+            <i class="ico" data-icon="chevron-right"></i>
+            <span class="fix">A látvány és a végrehajtás külön él</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ============================================================ 19 Hogyan tovább -->
+      <section class="slide" data-title="Hogyan tovább" data-chapter="03 · Hogyan dolgoztunk">
+        <h2 class="title rise">Ha lenne még egy hetünk…</h2>
+        <div class="next">
+          <p class="rise">
+            <strong>Mentés a fiókba</strong>hogy a program és a pálya bármelyik gépen folytatható legyen
+          </p>
+          <p class="rise"><strong>Futáselőzmény</strong>minden futás visszakereshető, nem csak a legjobb</p>
+          <p class="rise"><strong>Feladatsor</strong>fokozatosan nehezedő pályák kezdőknek</p>
+        </div>
+      </section>
+
+      <!-- ============================================================ 20 Zárás -->
+      <section class="slide finale" data-title="Köszönjük" data-chrome="off">
+        <div class="scene scene-ore" data-sky></div>
+        <div class="finale-robots rise" aria-hidden="true">
+          <i class="robot cheer" data-dir="s" style="animation-delay: 0.3s"></i>
+          <i class="robot cheer" data-dir="s" data-skin="bence"></i>
+          <i class="robot cheer" data-dir="s" data-skin="levi" style="animation-delay: 0.6s"></i>
+        </div>
+        <h2 class="cover-title rise" style="margin-top: 0">Köszönjük!</h2>
+        <p class="cover-sub rise" style="max-width: none">Most ti jöttök: írjatok neki programot.</p>
+        <div class="cover-meta rise" style="justify-content: center">
+          <a
+            class="pf btn"
+            href="https://next-generation-test.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="text-decoration: none"
+          >
+            <i class="ico" data-icon="play"></i>next-generation-test.vercel.app
+          </a>
+          <a
+            class="pf badge"
+            href="https://github.com/imbencetsx/next-generation"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="padding: 18px 28px; font-size: 26px; gap: 14px; text-decoration: none; color: inherit"
+          >
+            <i class="ico" data-icon="github"></i>
+            github.com/imbencetsx/next-generation
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <script src="icons.js"></script>
+    <script src="deck.js"></script>
+  </body>
+</html>

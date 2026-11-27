@@ -1,0 +1,2061 @@
+/* MineScript bemutató: az alkalmazás pixeles arculata (app/globals.css) teljes képernyős diákra.
+   A színpad 1080 egység magas, a szélessége az ablakhoz igazodik (deck.js), így nincs fekete sáv. */
+
+:root {
+  color-scheme: dark;
+  --background: #141414;
+  --foreground: #eae7dd;
+  --card: #1b1b1b;
+  --primary: #f0a700;
+  --primary-foreground: #1a1206;
+  --muted-foreground: #9c968a;
+  --accent: #282828;
+  --border: #2d2d2d;
+  --code: #171717;
+  --code-highlight: #211e19;
+  --brick: #8c342b;
+  --brick-text: #e8806f;
+  --medal-gold: #f0a700;
+  --medal-silver: #c3c6cc;
+  --medal-bronze: #b8733a;
+
+  --font-pixel: "Pixelify Sans", monospace;
+  --font-tiny: "Tiny5", monospace;
+  --font-read: "Google Sans", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --frame-neutral: url("../artwork/borders/neutral-soft.svg");
+  --frame-primary: url("../artwork/borders/primary.svg");
+  --gutter: 120px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-pixel);
+  font-variant-ligatures: none;
+}
+
+/* ------------------------------------------------------------------ színpad */
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--background);
+  transform-origin: 0 0;
+  isolation: isolate;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 104px var(--gutter) 150px;
+}
+.slide.is-active {
+  display: flex;
+}
+.slide.is-active .rise {
+  animation: rise 360ms steps(4, end) both;
+  animation-delay: calc(280ms + var(--i, 0) * 100ms);
+}
+
+/* ------------------------------------------------------------------ egyedi diaváltó átmenetek */
+.tx-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 1. Óriás fúrórobot kifúrja a földfüggönyt */
+.tx-curtain {
+  position: absolute;
+  inset: 0;
+  background: url("../sprites/full_dirt.png") 0 0 / 192px 192px repeat;
+  image-rendering: pixelated;
+  animation: tx-curtain-fwd 620ms steps(16, end) both;
+}
+.stage[data-dir="back"] .tx-curtain {
+  animation-name: tx-curtain-back;
+}
+@keyframes tx-curtain-fwd {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes tx-curtain-back {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.tx-giant-robot {
+  --size: 540px;
+  --tile: 540px;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: var(--size);
+  height: var(--size);
+  animation: tx-robot-fwd 620ms steps(16, end) both;
+}
+.stage[data-dir="back"] .tx-giant-robot {
+  animation-name: tx-robot-back;
+}
+.tx-giant-robot .robot {
+  width: 100%;
+  height: 100%;
+  animation: robot-walk 0.3s step-end infinite;
+}
+.stage[data-dir="back"] .tx-giant-robot .drill-sparks {
+  left: 8%;
+  transform: scaleX(-1);
+}
+.tx-giant-robot .drill-sparks {
+  position: absolute;
+  top: 60%;
+  left: 92%;
+}
+.tx-giant-robot .drill-sparks i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: #ffd75e;
+  box-shadow: 0 0 24px rgb(255 215 94 / 0.9);
+  opacity: 0;
+  animation: tx-spark 0.36s steps(3, end) infinite;
+}
+.tx-giant-robot .drill-sparks i[data-spark="0"] {
+  --sx: 0.28;
+  --sy: -0.22;
+}
+.tx-giant-robot .drill-sparks i[data-spark="1"] {
+  --sx: 0.34;
+  --sy: 0.06;
+  animation-delay: 0.08s;
+  background: #fff6cf;
+}
+.tx-giant-robot .drill-sparks i[data-spark="2"] {
+  --sx: 0.2;
+  --sy: 0.24;
+  animation-delay: 0.16s;
+}
+.tx-giant-robot .drill-sparks i[data-spark="3"] {
+  --sx: 0.12;
+  --sy: -0.3;
+  animation-delay: 0.22s;
+  background: #f0a700;
+}
+.tx-giant-robot .drill-sparks i[data-spark="4"] {
+  --sx: 0.3;
+  --sy: 0.16;
+  animation-delay: 0.12s;
+}
+@keyframes tx-spark {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--sx) * var(--tile)) calc(var(--sy) * var(--tile));
+  }
+}
+@keyframes tx-robot-fwd {
+  from {
+    left: -500px;
+  }
+  to {
+    left: 1420px;
+  }
+}
+@keyframes tx-robot-back {
+  from {
+    left: 1880px;
+  }
+  to {
+    left: -40px;
+  }
+}
+
+/* 2. Fokozatosan eltűnő téglafal (méretváltozás nélkül) */
+.tx-bricks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+}
+.tx-brick {
+  background: url("../sprites/wall.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: tx-brick-drop 340ms steps(5, end) both;
+}
+@keyframes tx-brick-drop {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 3. Arany szikrák (kör nélkül) */
+.tx-gold-chip {
+  position: absolute;
+  top: var(--sy, 50%);
+  left: var(--sx, 50%);
+  width: var(--sz, 20px);
+  height: var(--sz, 20px);
+  background: var(--primary);
+  box-shadow: 0 0 12px rgb(240 167 0 / 0.85);
+  animation: tx-chip-fly 460ms steps(5, end) both;
+}
+.tx-gold-chip[data-tone="1"] {
+  background: #ffd75e;
+}
+.tx-gold-chip[data-tone="2"] {
+  background: #fff6cf;
+}
+@keyframes tx-chip-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)));
+  }
+}
+
+/* 4. 3 sávos tárnaásás */
+.tx-bands {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+}
+.tx-band {
+  background: url("../sprites/full_dirt.png") 0 0 / 180px 180px repeat;
+  image-rendering: pixelated;
+  animation: tx-curtain-fwd 460ms steps(12, end) both;
+}
+.stage[data-dir="back"] .tx-band {
+  animation-name: tx-curtain-back;
+}
+
+/* 5. Földrács (felülről lefelé fokozatosan eltűnő földmezők) */
+.tx-dirt-tile {
+  background: url("../sprites/full_dirt.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: tx-brick-drop 320ms steps(5, end) both;
+}
+
+/* 6. Bányafa kapu (balra-jobbra szétnyíló tárnakapu) */
+.tx-gate-left,
+.tx-gate-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    url("../sprites/timber-post.png") right 0 / 64px 128px repeat-y,
+    url("../sprites/wall-unexplored.png") 0 0 / 160px 160px repeat;
+  image-rendering: pixelated;
+}
+.tx-gate-left {
+  left: 0;
+  animation: tx-gate-l 460ms steps(10, end) both;
+}
+.tx-gate-right {
+  right: 0;
+  background:
+    url("../sprites/timber-post.png") left 0 / 64px 128px repeat-y,
+    url("../sprites/wall-unexplored.png") 0 0 / 160px 160px repeat;
+  animation: tx-gate-r 460ms steps(10, end) both;
+}
+@keyframes tx-gate-l {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes tx-gate-r {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* 7. Középről nyíló pixel-ablak */
+.tx-iris {
+  position: absolute;
+  inset: 0;
+  background: url("../sprites/empty-dirt.png") 0 0 / 160px 160px repeat;
+  image-rendering: pixelated;
+  animation: tx-iris-open 440ms steps(8, end) both;
+}
+@keyframes tx-iris-open {
+  0% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 0 50%);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+    opacity: 0;
+  }
+}
+
+/* 8. Robot nekimegy a képernyőnek -> pixeles törött kijelző */
+.tx-ram-robot {
+  --size: 220px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--size);
+  height: var(--size);
+  animation: tx-ram 200ms steps(4, end) both;
+}
+.tx-ram-robot .robot {
+  width: 100%;
+  height: 100%;
+  animation: robot-walk 0.2s step-end infinite;
+}
+@keyframes tx-ram {
+  0% {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.5);
+    opacity: 0;
+  }
+}
+.tx-crack-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  animation: tx-crack-fade 540ms steps(5, end) 200ms forwards;
+  opacity: 0;
+}
+@keyframes tx-crack-fade {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-10px, 6px);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(8px, -6px);
+  }
+  45% {
+    opacity: 0.9;
+    transform: translate(-4px, 3px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ------------------------------------------------------------------ lábléc: járat a robottal, fejezet, oldalszám */
+.chrome {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  height: 104px;
+  padding: 0 var(--gutter);
+}
+.chrome-meta {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.page-number {
+  margin: 0;
+  font-family: var(--font-tiny);
+  font-size: 30px;
+  color: var(--muted-foreground);
+}
+.page-number b {
+  font-weight: 400;
+  color: var(--foreground);
+}
+.stage[data-chrome="off"] .chrome {
+  display: none;
+}
+
+/* Haladásjelző: minden dia egy mező; a robot úgy lép a következőre, mint a játékban. */
+.progress {
+  --cell: 40px;
+  position: relative;
+  display: flex;
+  border: 3px solid var(--foreground);
+  box-shadow: 0 4px 0 var(--foreground);
+}
+.progress-cell {
+  position: relative;
+  width: var(--cell);
+  height: var(--cell);
+  background: url("../sprites/full_dirt.png") 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.progress-cell:hover {
+  filter: brightness(1.3);
+}
+.progress-cell[data-dug] {
+  background-image: url("../sprites/empty-dirt.png");
+}
+.progress-cell[data-gold]:not([data-dug])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../sprites/gold_sparkle_chips.png") 0 0 / 1000% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: gold-sparkle 1.6s steps(10, end) infinite;
+}
+.progress-robot {
+  --size: var(--cell);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--cell);
+  height: var(--cell);
+  pointer-events: none;
+  transition-property: translate;
+}
+.progress-robot .robot {
+  --size: var(--cell);
+}
+/* Álló helyzetben nem mozdul: csak lapozáskor lép. */
+
+/* ------------------------------------------------------------------ betűk */
+.eyebrow {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.gold {
+  color: var(--primary);
+}
+.muted {
+  color: var(--muted-foreground);
+}
+.brick-text {
+  color: var(--brick-text);
+}
+.title {
+  margin: 12px 0 0;
+  font-family: var(--font-tiny);
+  font-size: 84px;
+  font-weight: 400;
+  line-height: 1;
+}
+.title-xl {
+  margin: 0;
+  font-family: var(--font-tiny);
+  font-size: 128px;
+  font-weight: 400;
+  line-height: 0.95;
+}
+.lead {
+  max-width: 40ch;
+  margin: 28px 0 0;
+  font-family: var(--font-read);
+  font-size: 32px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.lead strong {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+/* ------------------------------------------------------------------ pixel keret (csak ahol tényleg keret kell) */
+.pf {
+  --u: 3px;
+  --frame: var(--frame-neutral);
+  position: relative;
+  background: var(--card);
+  border: var(--u) solid transparent;
+  border-image: var(--frame) 4 / calc(4 * var(--u)) stretch;
+  clip-path: polygon(
+    calc(4 * var(--u)) 0,
+    calc(100% - 4 * var(--u)) 0,
+    calc(100% - 4 * var(--u)) var(--u),
+    calc(100% - 2 * var(--u)) var(--u),
+    calc(100% - 2 * var(--u)) calc(2 * var(--u)),
+    calc(100% - var(--u)) calc(2 * var(--u)),
+    calc(100% - var(--u)) calc(4 * var(--u)),
+    100% calc(4 * var(--u)),
+    100% calc(100% - 4 * var(--u)),
+    calc(100% - var(--u)) calc(100% - 4 * var(--u)),
+    calc(100% - var(--u)) calc(100% - 2 * var(--u)),
+    calc(100% - 2 * var(--u)) calc(100% - 2 * var(--u)),
+    calc(100% - 2 * var(--u)) calc(100% - var(--u)),
+    calc(100% - 4 * var(--u)) calc(100% - var(--u)),
+    calc(100% - 4 * var(--u)) 100%,
+    calc(4 * var(--u)) 100%,
+    calc(4 * var(--u)) calc(100% - var(--u)),
+    calc(2 * var(--u)) calc(100% - var(--u)),
+    calc(2 * var(--u)) calc(100% - 2 * var(--u)),
+    var(--u) calc(100% - 2 * var(--u)),
+    var(--u) calc(100% - 4 * var(--u)),
+    0 calc(100% - 4 * var(--u)),
+    0 calc(4 * var(--u)),
+    var(--u) calc(4 * var(--u)),
+    var(--u) calc(2 * var(--u)),
+    calc(2 * var(--u)) calc(2 * var(--u)),
+    calc(2 * var(--u)) var(--u),
+    calc(4 * var(--u)) var(--u)
+  );
+}
+.pf[data-tone="gold"] {
+  --frame: var(--frame-primary);
+}
+.badge {
+  --u: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  font-size: 22px;
+  white-space: nowrap;
+}
+.badge[data-tone="gold"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.btn {
+  --frame: var(--frame-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 32px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 28px;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 18%),
+    inset 0 -6px 0 rgb(0 0 0 / 22%);
+}
+
+.ico {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  shape-rendering: crispEdges;
+  fill: currentColor;
+}
+
+/* ------------------------------------------------------------------ pixel art helye (ide jön a saját rajz) */
+/* Csere: a .art belsejét egy <img src="art/….png" alt="…">-re; a kép pixelesen, arányosan kitölti. */
+.art {
+  --w: 160px;
+  --h: 160px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--w);
+  height: var(--h);
+  background: repeating-conic-gradient(#1f1f1f 0 25%, #191919 0 50%) 0 0 / 32px 32px;
+  outline: 4px dashed rgb(240 167 0 / 0.55);
+  outline-offset: -4px;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.art:has(img) {
+  background: none;
+  outline: none;
+}
+.art-label {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  max-width: 92%;
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--primary);
+  background: var(--background);
+}
+.art-label .ico {
+  font-size: 24px;
+}
+.art-label small {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+
+/* Képernyőkép helye: rácsos, vastag fehér peremmel, mint a térkép. */
+.shot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--border) 2px, transparent 2px) 0 0 / 48px 48px,
+    linear-gradient(90deg, var(--border) 2px, transparent 2px) 0 0 / 48px 48px,
+    #181818;
+  border: 4px solid var(--foreground);
+  box-shadow: 0 8px 0 var(--foreground);
+}
+.shot > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.shot:has(img) {
+  background: #141414;
+}
+.shot-label {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px 36px;
+  font-size: 26px;
+  background: var(--background);
+}
+.shot-label .ico {
+  font-size: 44px;
+  color: var(--primary);
+}
+.shot-label small {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  color: var(--muted-foreground);
+}
+/* Számozott tű a képernyőképen; a helyét a style left/top adja %-ban, a kép elkészülte után igazítsd. */
+.pin {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  font-family: var(--font-tiny);
+  font-size: 28px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 6px 0 #6b4a00;
+}
+
+/* ------------------------------------------------------------------ sprite-ok */
+.robot {
+  --size: 128px;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  background-image: url("../sprites/robot_sheet.png");
+  background-size: 400% 400%;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transform: translateY(var(--foot-idle, 0));
+}
+/* A sorok a lapon: le, balra, jobbra, fel; a talp alatti üres hely képkockánként (components/sprites.ts). */
+.robot[data-dir="s"] {
+  background-position-y: 0%;
+  --foot-idle: calc(var(--size) * 3 / 32);
+  --foot-1: calc(var(--size) * 2 / 32);
+  --foot-2: calc(var(--size) * 3 / 32);
+  --foot-3: calc(var(--size) * 2 / 32);
+}
+.robot[data-dir="w"] {
+  background-position-y: 33.3333%;
+  --foot-idle: calc(var(--size) * 4 / 32);
+  --foot-1: calc(var(--size) * 3 / 32);
+  --foot-2: calc(var(--size) * 4 / 32);
+  --foot-3: calc(var(--size) * 3 / 32);
+}
+.robot[data-dir="e"] {
+  background-position-y: 66.6667%;
+  --foot-idle: calc(var(--size) * 5 / 32);
+  --foot-1: calc(var(--size) * 4 / 32);
+  --foot-2: calc(var(--size) * 4 / 32);
+  --foot-3: calc(var(--size) * 4 / 32);
+}
+.robot[data-dir="n"] {
+  background-position-y: 100%;
+  --foot-idle: calc(var(--size) * 7 / 32);
+  --foot-1: calc(var(--size) * 7 / 32);
+  --foot-2: calc(var(--size) * 7 / 32);
+  --foot-3: calc(var(--size) * 7 / 32);
+}
+.robot[data-skin="levi"] {
+  filter: sepia(0.85) saturate(1.5) hue-rotate(65deg);
+}
+.robot[data-skin="bence"] {
+  filter: sepia(1) saturate(2.4) hue-rotate(180deg);
+}
+.robot[data-walk] {
+  animation: robot-walk 0.45s step-end infinite;
+}
+.robot[data-bob] {
+  animation: robot-idle 1.2s steps(1, end) infinite;
+}
+/* Járás: a lépés 1–3 képkockák körbe, a talp mindig a mező alján (mint app/globals.css). */
+@keyframes robot-walk {
+  0% {
+    background-position-x: 33.3333%;
+    transform: translateY(var(--foot-1));
+  }
+  33.3333% {
+    background-position-x: 66.6667%;
+    transform: translateY(var(--foot-2));
+  }
+  66.6667%,
+  100% {
+    background-position-x: 100%;
+    transform: translateY(var(--foot-3));
+  }
+}
+/* Pihegés: egy sprite-pixellel feljebb, majd vissza. */
+@keyframes robot-idle {
+  50% {
+    translate: 0 calc(var(--size, 40px) / -32);
+  }
+}
+.cheer {
+  animation: robot-cheer 0.9s steps(3, end) infinite;
+}
+@keyframes robot-cheer {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  40% {
+    translate: 0 calc(var(--size) / -8);
+  }
+}
+.gold-sprite {
+  display: block;
+  background: url("../sprites/gold_sparkle_chips.png") 0 0 / 1000% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: gold-sparkle 1.6s steps(10, end) infinite;
+  animation-delay: var(--shine-delay, 0s);
+}
+@keyframes gold-sparkle {
+  to {
+    background-position-x: 111.111111%;
+  }
+}
+.tile {
+  position: relative;
+  display: inline-block;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+.tile > * {
+  position: absolute;
+  inset: 0;
+}
+
+/* Talaj: egy sor kiásott föld vastag fehér peremmel; ezen állnak és sétálnak a robotok. */
+.ground {
+  position: relative;
+  height: 72px;
+  background: url("../sprites/empty-dirt.png") 0 0 / 64px 64px;
+  image-rendering: pixelated;
+  border-block: 4px solid var(--foreground);
+}
+.ground-walker {
+  --size: 64px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  /* Négy ugrás mezőnként (16 px), ugrásonként egy járásképkocka, mint a szimulátorban. */
+  animation:
+    robot-walk 0.72s step-end infinite,
+    ground-walk 24s steps(100, end) infinite;
+}
+@keyframes ground-walk {
+  to {
+    left: calc(100% - 64px);
+  }
+}
+
+/* ------------------------------------------------------------------ térkép a térképfájlból, jegyzetekkel */
+.map-figure {
+  --tile: 64px;
+  position: relative;
+  width: max-content;
+}
+.pixel-map {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tile));
+  width: max-content;
+  border: 4px solid var(--foreground);
+  box-shadow: 0 8px 0 var(--foreground);
+}
+.pixel-map .cell {
+  position: relative;
+  width: var(--tile);
+  height: var(--tile);
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+.pixel-map .cell > * {
+  position: absolute;
+  inset: 0;
+}
+.pixel-map .robot {
+  --size: var(--tile);
+  z-index: 2;
+}
+/* Jegyzet: a mező közepéből egy vonal fut ki a térkép jobb széle mögé, ott áll a felirat. */
+.annot {
+  position: absolute;
+  z-index: 3;
+  top: calc(4px + (var(--y) + 0.5) * var(--tile));
+  left: calc(4px + (var(--x) + 0.5) * var(--tile));
+  display: flex;
+  align-items: center;
+  translate: 0 -50%;
+  font-size: 28px;
+  white-space: nowrap;
+}
+.annot::before {
+  content: "";
+  width: calc((var(--cols) - var(--x) - 0.5) * var(--tile) + 52px);
+  height: 2px;
+  margin-right: 18px;
+  background: var(--primary);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.75);
+}
+.annot::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: 0 -50%;
+  background: var(--primary);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.85);
+}
+.annot em {
+  margin-left: 14px;
+  font-family: var(--font-read);
+  font-style: normal;
+  font-size: 23px;
+  color: var(--muted-foreground);
+}
+
+/* ------------------------------------------------------------------ kód, sorvégi jegyzetekkel */
+.code {
+  margin: auto 0;
+  padding: 24px 0;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.55;
+  background: var(--code);
+  border-left: 4px solid var(--foreground);
+  counter-reset: line;
+}
+.code .ln {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 40px 0 88px;
+  white-space: pre;
+}
+.code .src {
+  white-space: pre;
+}
+.code .ln::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 24px;
+  width: 40px;
+  text-align: right;
+  color: #5e5950;
+}
+.code .ln[data-active] {
+  background: var(--code-highlight);
+  box-shadow: inset 4px 0 0 var(--primary);
+}
+.code .ln[data-active]::before {
+  color: var(--primary);
+}
+.code .note {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  margin-left: 28px;
+  font-family: var(--font-pixel);
+  font-size: 23px;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.code .note::before {
+  content: "";
+  flex: 1;
+  border-top: 3px dotted rgb(240 167 0 / 0.45);
+}
+.tok-kw {
+  color: var(--primary);
+}
+.tok-num,
+.tok-bool {
+  color: #d9c6a0;
+}
+.tok-op {
+  color: var(--muted-foreground);
+}
+
+/* ------------------------------------------------------------------ jelenetek: csillagos ég, parázs, bányaszalag */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scene-ore {
+  background: url("../artwork/pixel_ore_background.png") center bottom / cover no-repeat;
+  image-rendering: pixelated;
+}
+.star {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #f0c56a;
+  animation: star-twinkle 4.4s steps(1, end) infinite;
+}
+.star[data-big] {
+  background: #fff3c4;
+  box-shadow:
+    6px 0 #f0a700,
+    -6px 0 #f0a700,
+    0 6px #f0a700,
+    0 -6px #f0a700;
+}
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.3;
+  }
+  44% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0.55;
+  }
+  76% {
+    opacity: 1;
+  }
+}
+.shooting-star {
+  position: absolute;
+  top: 10%;
+  left: 8%;
+  width: 84px;
+  height: 6px;
+  background: linear-gradient(
+    to left,
+    #fff3c4 0 12px,
+    #f0a700 12px 36px,
+    rgb(240 167 0 / 0.5) 36px 60px,
+    rgb(240 167 0 / 0.2) 60px
+  );
+  opacity: 0;
+  rotate: 18deg;
+  animation: shooting-star 9s linear 1.5s infinite;
+}
+@keyframes shooting-star {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  1%,
+  8% {
+    opacity: 1;
+  }
+  10%,
+  100% {
+    opacity: 0;
+    translate: 1280px 416px;
+  }
+}
+.ember {
+  position: absolute;
+  bottom: -12px;
+  width: 6px;
+  height: 6px;
+  background: var(--primary);
+  box-shadow: 0 0 12px rgb(240 167 0 / 0.8);
+  opacity: 0;
+  animation: ember-rise var(--dur, 7s) steps(80, end) var(--delay, 0s) infinite;
+}
+.ember[data-tone="1"] {
+  background: #ff7a2e;
+}
+.ember[data-tone="2"] {
+  width: 4px;
+  height: 4px;
+  background: #ffd75e;
+}
+@keyframes ember-rise {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    translate: var(--drift) -320px;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--drift) * -0.5) -640px;
+  }
+}
+
+/* Bányaszalag (a munkapad PixelMap + robot-motion + lighting + effects pontos mása). */
+.mine-strip {
+  --tile: 96px;
+  --art: 3px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(20, var(--tile));
+  grid-template-rows: repeat(3, var(--tile));
+  width: calc(20 * var(--tile));
+  height: calc(3 * var(--tile));
+  overflow: hidden;
+  border-block: 4px solid var(--foreground);
+}
+.mine-cell {
+  position: relative;
+  width: var(--tile);
+  height: var(--tile);
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+.mine-cell .gold-sprite {
+  position: absolute;
+  inset: 0;
+}
+.mine-robot-wrap {
+  --size: var(--tile);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: var(--tile);
+  height: var(--tile);
+  pointer-events: none;
+}
+.mine-robot-wrap .robot {
+  width: 100%;
+  height: 100%;
+}
+.mine-light-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mine-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+/* Munkapad effektek (app/globals.css .map-effects pontos mása) */
+.mine-effects {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.fx-cell {
+  position: absolute;
+  top: calc(var(--y) * var(--tile));
+  left: calc(var(--x) * var(--tile));
+  width: var(--tile);
+  height: var(--tile);
+}
+.fx-piece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--art) * 3);
+  height: calc(var(--art) * 3);
+  --fall: 0.35;
+  animation: fx-fly 520ms steps(5, end) both;
+}
+.fx-piece[data-kind="dirt"] {
+  background: #53352f;
+}
+.fx-piece[data-kind="dirt"][data-tone="1"] {
+  background: #442620;
+}
+.fx-piece[data-kind="dirt"][data-tone="2"] {
+  background: #7a5243;
+}
+.fx-piece[data-kind="gold"] {
+  background: var(--primary);
+}
+.fx-piece[data-kind="gold"][data-tone="1"] {
+  background: #ffd75e;
+}
+.fx-piece[data-kind="gold"][data-tone="2"] {
+  background: #fff6cf;
+}
+@keyframes fx-fly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  1% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx) * var(--tile)), calc(-50% + var(--dy) * var(--tile)));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc(-50% + var(--dx) * var(--tile) * 1.2),
+      calc(-50% + (var(--dy) + var(--fall)) * var(--tile))
+    );
+  }
+}
+.fx-flash {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(255 230 140 / 0.8) 0 30%,
+    rgb(240 167 0 / 0.35) 0 55%,
+    transparent 0
+  );
+  animation: fx-flash 400ms steps(4, end) both;
+}
+@keyframes fx-flash {
+  0% {
+    opacity: 1;
+    scale: 0.6;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+/* ------------------------------------------------------------------ egyes diák */
+/* Borító */
+.cover {
+  justify-content: center;
+  padding-bottom: 220px;
+}
+.cover-logo {
+  width: 260px;
+  height: 140px;
+  image-rendering: pixelated;
+}
+.cover-title {
+  margin: 24px 0 0;
+  font-family: var(--font-tiny);
+  font-size: 200px;
+  font-weight: 400;
+  line-height: 0.9;
+  text-shadow: 0 10px 0 #000;
+}
+.cover-sub {
+  max-width: 30ch;
+  margin: 32px 0 0;
+  font-size: 40px;
+  line-height: 1.25;
+}
+.cover-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 48px;
+}
+.cover-robot {
+  --size: 256px;
+  position: absolute;
+  right: calc(var(--gutter) + 80px);
+  bottom: 300px;
+}
+
+/* Fejezetelválasztó */
+.divider {
+  justify-content: center;
+  padding-bottom: 360px;
+}
+.divider-num {
+  font-family: var(--font-tiny);
+  font-size: 240px;
+  line-height: 0.8;
+  color: var(--primary);
+  text-shadow: 0 12px 0 #6b4a00;
+}
+.divider .title-xl {
+  margin-top: 40px;
+}
+.divider .mine-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 72px;
+}
+
+/* Két oldal: szöveg és ábra */
+.duo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 96px;
+  flex: 1;
+  min-height: 0;
+}
+.duo-flip {
+  grid-template-columns: 1fr auto;
+}
+
+/* Az öt funkció: állomások egy járat mentén */
+.stations {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 40px;
+  margin-top: auto;
+}
+.station {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.station .art {
+  --w: 128px;
+  --h: 128px;
+  margin-bottom: 8px;
+}
+.station h3 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 500;
+}
+.station p {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 23px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.station-num {
+  font-family: var(--font-tiny);
+  font-size: 26px;
+  color: var(--primary);
+}
+.stations-ground {
+  margin-top: 40px;
+}
+
+/* Munkapad: nagy képernyőkép, alatta a jelmagyarázat */
+.screen {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 32px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 40px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 32px;
+  font-size: 26px;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.legend .pin {
+  position: static;
+  width: 40px;
+  height: 40px;
+  font-size: 22px;
+  box-shadow: 0 4px 0 #6b4a00;
+}
+
+/* Ecsetek sorban, keret nélkül */
+.brush-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 40px;
+  margin-top: 48px;
+}
+.brush {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 26px;
+}
+.brush kbd {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  color: var(--primary);
+}
+
+/* Ranglista: dobogó */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, 200px);
+  align-items: end;
+  gap: 16px;
+}
+.podium-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.podium-step .robot {
+  --size: 160px;
+}
+.podium-block {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+  width: 100%;
+  padding-top: 24px;
+  background: url("../sprites/wall.png") 0 0 / 64px 64px;
+  image-rendering: pixelated;
+  border: 4px solid var(--foreground);
+  border-bottom: 0;
+}
+.podium-step[data-place="1"] .podium-block {
+  height: 320px;
+}
+.podium-step[data-place="2"] .podium-block {
+  height: 230px;
+}
+.podium-step[data-place="3"] .podium-block {
+  height: 160px;
+}
+.medal {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  font-family: var(--font-tiny);
+  font-size: 32px;
+  color: #1a1206;
+  clip-path: polygon(
+    30% 0,
+    70% 0,
+    70% 10%,
+    90% 10%,
+    90% 30%,
+    100% 30%,
+    100% 70%,
+    90% 70%,
+    90% 90%,
+    70% 90%,
+    70% 100%,
+    30% 100%,
+    30% 90%,
+    10% 90%,
+    10% 70%,
+    0 70%,
+    0 30%,
+    10% 30%,
+    10% 10%,
+    30% 10%
+  );
+}
+.medal[data-place="1"] {
+  background: var(--medal-gold);
+}
+.medal[data-place="2"] {
+  background: var(--medal-silver);
+}
+.medal[data-place="3"] {
+  background: var(--medal-bronze);
+}
+.podium-name {
+  padding: 4px 10px;
+  font-size: 24px;
+  background: var(--background);
+}
+
+/* Lista vonalakkal (extrák, nehézségek) */
+.lines {
+  display: grid;
+  margin: auto 0;
+  padding: 0;
+  list-style: none;
+}
+.lines > li {
+  display: grid;
+  grid-template-columns: 56px 380px 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0;
+  border-top: 2px solid var(--border);
+}
+.lines > li:last-child {
+  border-bottom: 2px solid var(--border);
+}
+.lines .ico {
+  font-size: 40px;
+  color: var(--primary);
+}
+.lines h3 {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 500;
+}
+.lines p {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 27px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+/* Architektúra: rajzolt ábra */
+.arch {
+  display: grid;
+  grid-template-columns: 1fr 112px auto 112px 1fr;
+  align-items: center;
+  gap: 24px;
+  flex: 1;
+}
+.arch-bridge {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.arch-bridge::before,
+.arch-bridge::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  background: var(--primary);
+}
+.arch-bridge span {
+  flex: 1;
+  height: 0;
+  border-top: 4px dashed var(--primary);
+}
+.arch-side {
+  display: grid;
+  gap: 20px;
+}
+.arch-side h3 {
+  margin: 0;
+  font-family: var(--font-tiny);
+  font-size: 56px;
+  font-weight: 400;
+}
+.arch-side p {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 26px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.arch-side.right {
+  text-align: right;
+  justify-items: end;
+}
+.arch-core {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 48px 56px;
+  text-align: center;
+}
+.arch-core .art {
+  --w: 192px;
+  --h: 192px;
+}
+.arch-core h3 {
+  margin: 0;
+  font-family: var(--font-tiny);
+  font-size: 56px;
+  font-weight: 400;
+}
+.arch-pipe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  color: var(--muted-foreground);
+}
+.arch-pipe .ico {
+  color: var(--primary);
+}
+
+/* Számok mondatokban */
+.numbers {
+  display: grid;
+  gap: 4px;
+  margin: auto 0;
+}
+.numbers p {
+  margin: 0;
+  font-family: var(--font-tiny);
+  font-size: 84px;
+  line-height: 1.12;
+}
+.numbers b {
+  font-weight: 400;
+  color: var(--primary);
+}
+.numbers .quiet {
+  color: var(--muted-foreground);
+}
+
+/* Csapat: a robotok a talajon állnak */
+.crew {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+  margin-top: auto;
+}
+.crew-figures {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+.crew-figures .robot {
+  --size: 256px;
+}
+.crew-figures .art {
+  --w: 200px;
+  --h: 200px;
+  margin-bottom: 16px;
+}
+.crew-text {
+  display: grid;
+  gap: 10px;
+  margin-top: 32px;
+}
+.crew-text h3 {
+  margin: 0;
+  font-family: var(--font-tiny);
+  font-size: 56px;
+  font-weight: 400;
+}
+.crew-text p {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+/* Idővonal: ácsolt tárna, napokra osztva */
+.shaft {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: auto;
+  padding-top: 32px;
+  background: url("../sprites/timber-beam.png") 0 0 / 64px 32px repeat-x;
+  image-rendering: pixelated;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 36px 32px 40px 64px;
+  background: url("../sprites/timber-post.png") 0 0 / 32px 64px repeat-y;
+}
+.day:last-child {
+  padding-right: 64px;
+  background:
+    url("../sprites/timber-post.png") 0 0 / 32px 64px repeat-y,
+    url("../sprites/timber-post.png") 100% 0 / 32px 64px repeat-y;
+}
+.day-date {
+  font-family: var(--font-tiny);
+  font-size: 56px;
+  line-height: 1;
+}
+.day ul {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-read);
+  font-size: 24px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.day li {
+  display: flex;
+  gap: 14px;
+}
+.day li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-top: 0.5em;
+  flex-shrink: 0;
+  background: var(--primary);
+}
+
+/* Munkamódszer: lánc */
+.chain {
+  display: flex;
+  align-items: flex-start;
+  margin-top: auto;
+}
+.chain-step {
+  flex: 1;
+  display: grid;
+  gap: 12px;
+}
+.chain-step h3 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  font-size: 36px;
+  font-weight: 500;
+}
+.chain-step h3 .ico {
+  color: var(--primary);
+}
+.chain-step p {
+  max-width: 16ch;
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 23px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.chain-arrow {
+  padding: 4px 24px 0 0;
+  font-size: 36px;
+  color: var(--primary);
+}
+.git {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  margin-top: 72px;
+}
+.git p {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 25px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+/* AI */
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 72px;
+  margin-top: auto;
+}
+.trio h3 {
+  margin: 10px 0 0;
+  font-family: var(--font-tiny);
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+}
+.trio p {
+  margin: 16px 0 0;
+  font-family: var(--font-read);
+  font-size: 25px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.trio .does {
+  color: var(--foreground);
+}
+.honest {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 64px;
+  padding-top: 32px;
+  border-top: 2px solid var(--border);
+  font-family: var(--font-read);
+  font-size: 26px;
+  line-height: 1.4;
+}
+.honest .ico {
+  font-size: 44px;
+  color: var(--brick-text);
+}
+
+/* Designnyelv: tervezőasztal / vizuális tervlap */
+.design-slide {
+  background-image: radial-gradient(rgb(234 231 221 / 0.08) 2px, transparent 0);
+  background-size: 32px 32px;
+}
+.design-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.wb-scatter {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 20px;
+  background: rgb(20 20 20 / 0.85);
+  border: 2px dashed var(--border);
+}
+.wb-scatter img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.spec-board {
+  display: grid;
+  grid-template-columns: 1.05fr 0.9fr 1.05fr;
+  gap: 28px;
+  margin-top: 36px;
+}
+.spec-box {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+}
+.font-specimens,
+.color-specimens,
+.ui-specimens {
+  display: grid;
+  gap: 16px;
+}
+.font-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border);
+}
+.font-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.font-row small {
+  font-family: var(--font-read);
+  font-size: 18px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.swatch-line {
+  display: grid;
+  grid-template-columns: 44px 108px 1fr;
+  align-items: center;
+  gap: 16px;
+  font-size: 22px;
+}
+.swatch-line i {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--foreground);
+}
+.swatch-line b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.swatch-line span {
+  font-family: var(--font-read);
+  font-size: 20px;
+  color: var(--muted-foreground);
+}
+.ui-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.spec-err {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: rgb(140 52 43 / 0.2);
+  border: 2px solid var(--brick);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--brick-text);
+}
+.spec-note {
+  margin: 4px 0 0;
+  font-family: var(--font-read);
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.wb-tray {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: auto;
+  padding: 18px 24px;
+  background: rgb(27 27 27 / 0.85);
+  border: 2px solid var(--border);
+}
+.wb-items {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.wb-items img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.wb-items .ico {
+  font-size: 32px;
+  color: var(--primary);
+}
+.wb-tile {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  border: 2px solid var(--border);
+}
+.wb-tile .gold-sprite {
+  position: absolute;
+  inset: 0;
+}
+
+/* Kézzel rajzolva: a saját sprite-ok sorban */
+.craft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+}
+.no-ai-stamp {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 36px;
+  flex-shrink: 0;
+  background: var(--card);
+}
+.no-ai-crossed {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px 20px;
+  font-family: var(--font-tiny);
+  font-size: 52px;
+  line-height: 1;
+  color: var(--muted-foreground);
+}
+.no-ai-x {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  font-size: 112px;
+  color: var(--brick-text);
+  filter: drop-shadow(0 4px 0 #141414);
+}
+.no-ai-sub {
+  color: var(--primary);
+}
+.craft-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: auto;
+  padding-top: 40px;
+  border-top: 2px solid var(--border);
+}
+.craft-item {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  font-size: 22px;
+  color: var(--muted-foreground);
+}
+.craft-sprite {
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+  border: 2px solid var(--border);
+}
+
+/* Nehézségek: bal oldalt a gond, jobbra a megoldás */
+.pains > li {
+  grid-template-columns: 1fr 64px 1fr;
+}
+.pains .pain,
+.pains .fix {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-family: var(--font-read);
+  font-size: 28px;
+  line-height: 1.35;
+}
+.pains .pain {
+  color: var(--muted-foreground);
+}
+.pains .pain .ico {
+  color: var(--brick-text);
+}
+.pains-head {
+  display: grid;
+  grid-template-columns: 1fr 64px 1fr;
+  gap: 24px;
+  margin: 48px 0 16px;
+}
+
+/* Hogyan tovább */
+.next {
+  display: grid;
+  margin-top: auto;
+  counter-reset: next;
+}
+.next p {
+  display: flex;
+  align-items: baseline;
+  gap: 32px;
+  margin: 0;
+  padding: 24px 0;
+  border-top: 2px solid var(--border);
+  font-family: var(--font-read);
+  font-size: 28px;
+  color: var(--muted-foreground);
+}
+.next p::before {
+  counter-increment: next;
+  content: "0" counter(next);
+  font-family: var(--font-tiny);
+  font-size: 44px;
+  color: var(--primary);
+}
+.next strong {
+  font-family: var(--font-pixel);
+  font-weight: 500;
+  font-size: 38px;
+  color: var(--foreground);
+}
+
+/* Zárás */
+.finale {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 200px;
+}
+.finale-robots {
+  display: flex;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.finale-robots .robot {
+  --size: 192px;
+}
+.finale-robots .robot:nth-child(2) {
+  --size: 240px;
+}
+
+/* ------------------------------------------------------------------ csökkentett mozgás */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

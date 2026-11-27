@@ -64,31 +64,329 @@ body {
 }
 .slide.is-active {
   display: flex;
-  animation: dig-in 420ms steps(12, end) both;
-}
-.stage[data-dir="back"] .slide.is-active {
-  animation-name: dig-in-back;
-}
-/* Lapozáskor a dia balról jobbra „kiásódik”, visszafelé jobbról balra. */
-@keyframes dig-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes dig-in-back {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
 }
 .slide.is-active .rise {
   animation: rise 360ms steps(4, end) both;
-  animation-delay: calc(240ms + var(--i, 0) * 110ms);
+  animation-delay: calc(280ms + var(--i, 0) * 100ms);
+}
+
+/* ------------------------------------------------------------------ egyedi diaváltó átmenetek */
+.tx-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 1. Óriás fúrórobot kifúrja a földfüggönyt */
+.tx-curtain {
+  position: absolute;
+  inset: 0;
+  background: url("../public/sprites/full_dirt.png") 0 0 / 192px 192px repeat;
+  image-rendering: pixelated;
+  animation: tx-curtain-fwd 620ms steps(16, end) both;
+}
+.stage[data-dir="back"] .tx-curtain {
+  animation-name: tx-curtain-back;
+}
+@keyframes tx-curtain-fwd {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes tx-curtain-back {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.tx-giant-robot {
+  --size: 540px;
+  --tile: 540px;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: var(--size);
+  height: var(--size);
+  animation: tx-robot-fwd 620ms steps(16, end) both;
+}
+.stage[data-dir="back"] .tx-giant-robot {
+  animation-name: tx-robot-back;
+}
+.tx-giant-robot .robot {
+  width: 100%;
+  height: 100%;
+  animation: robot-walk 0.3s step-end infinite;
+}
+.stage[data-dir="back"] .tx-giant-robot .drill-sparks {
+  left: 8%;
+  transform: scaleX(-1);
+}
+.tx-giant-robot .drill-sparks {
+  position: absolute;
+  top: 60%;
+  left: 92%;
+}
+.tx-giant-robot .drill-sparks i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: #ffd75e;
+  box-shadow: 0 0 24px rgb(255 215 94 / 0.9);
+  opacity: 0;
+  animation: tx-spark 0.36s steps(3, end) infinite;
+}
+.tx-giant-robot .drill-sparks i[data-spark="0"] {
+  --sx: 0.28;
+  --sy: -0.22;
+}
+.tx-giant-robot .drill-sparks i[data-spark="1"] {
+  --sx: 0.34;
+  --sy: 0.06;
+  animation-delay: 0.08s;
+  background: #fff6cf;
+}
+.tx-giant-robot .drill-sparks i[data-spark="2"] {
+  --sx: 0.2;
+  --sy: 0.24;
+  animation-delay: 0.16s;
+}
+.tx-giant-robot .drill-sparks i[data-spark="3"] {
+  --sx: 0.12;
+  --sy: -0.3;
+  animation-delay: 0.22s;
+  background: #f0a700;
+}
+.tx-giant-robot .drill-sparks i[data-spark="4"] {
+  --sx: 0.3;
+  --sy: 0.16;
+  animation-delay: 0.12s;
+}
+@keyframes tx-spark {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--sx) * var(--tile)) calc(var(--sy) * var(--tile));
+  }
+}
+@keyframes tx-robot-fwd {
+  from {
+    left: -500px;
+  }
+  to {
+    left: 1420px;
+  }
+}
+@keyframes tx-robot-back {
+  from {
+    left: 1880px;
+  }
+  to {
+    left: -40px;
+  }
+}
+
+/* 2. Fokozatosan eltűnő téglafal (méretváltozás nélkül) */
+.tx-bricks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+}
+.tx-brick {
+  background: url("../public/sprites/wall.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: tx-brick-drop 340ms steps(5, end) both;
+}
+@keyframes tx-brick-drop {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 3. Arany szikrák (kör nélkül) */
+.tx-gold-chip {
+  position: absolute;
+  top: var(--sy, 50%);
+  left: var(--sx, 50%);
+  width: var(--sz, 20px);
+  height: var(--sz, 20px);
+  background: var(--primary);
+  box-shadow: 0 0 12px rgb(240 167 0 / 0.85);
+  animation: tx-chip-fly 460ms steps(5, end) both;
+}
+.tx-gold-chip[data-tone="1"] {
+  background: #ffd75e;
+}
+.tx-gold-chip[data-tone="2"] {
+  background: #fff6cf;
+}
+@keyframes tx-chip-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)));
+  }
+}
+
+/* 4. 3 sávos tárnaásás */
+.tx-bands {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+}
+.tx-band {
+  background: url("../public/sprites/full_dirt.png") 0 0 / 180px 180px repeat;
+  image-rendering: pixelated;
+  animation: tx-curtain-fwd 460ms steps(12, end) both;
+}
+.stage[data-dir="back"] .tx-band {
+  animation-name: tx-curtain-back;
+}
+
+/* 5. Földrács (felülről lefelé fokozatosan eltűnő földmezők) */
+.tx-dirt-tile {
+  background: url("../public/sprites/full_dirt.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: tx-brick-drop 320ms steps(5, end) both;
+}
+
+/* 6. Bányafa kapu (balra-jobbra szétnyíló tárnakapu) */
+.tx-gate-left,
+.tx-gate-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    url("../public/sprites/timber-post.png") right 0 / 64px 128px repeat-y,
+    url("../public/sprites/wall-unexplored.png") 0 0 / 160px 160px repeat;
+  image-rendering: pixelated;
+}
+.tx-gate-left {
+  left: 0;
+  animation: tx-gate-l 460ms steps(10, end) both;
+}
+.tx-gate-right {
+  right: 0;
+  background:
+    url("../public/sprites/timber-post.png") left 0 / 64px 128px repeat-y,
+    url("../public/sprites/wall-unexplored.png") 0 0 / 160px 160px repeat;
+  animation: tx-gate-r 460ms steps(10, end) both;
+}
+@keyframes tx-gate-l {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes tx-gate-r {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* 7. Középről nyíló pixel-ablak */
+.tx-iris {
+  position: absolute;
+  inset: 0;
+  background: url("../public/sprites/empty-dirt.png") 0 0 / 160px 160px repeat;
+  image-rendering: pixelated;
+  animation: tx-iris-open 440ms steps(8, end) both;
+}
+@keyframes tx-iris-open {
+  0% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 0 50%);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 0, 100% 0, 100% 100%, 0 100%, 0 0);
+    opacity: 0;
+  }
+}
+
+/* 8. Robot nekimegy a képernyőnek -> pixeles törött kijelző */
+.tx-ram-robot {
+  --size: 220px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--size);
+  height: var(--size);
+  animation: tx-ram 200ms steps(4, end) both;
+}
+.tx-ram-robot .robot {
+  width: 100%;
+  height: 100%;
+  animation: robot-walk 0.2s step-end infinite;
+}
+@keyframes tx-ram {
+  0% {
+    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-50%, -50%) scale(3.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.5);
+    opacity: 0;
+  }
+}
+.tx-crack-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  animation: tx-crack-fade 540ms steps(5, end) 200ms forwards;
+  opacity: 0;
+}
+@keyframes tx-crack-fade {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-10px, 6px);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(8px, -6px);
+  }
+  45% {
+    opacity: 0.9;
+    transform: translate(-4px, 3px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
 }
 @keyframes rise {
   from {
@@ -146,6 +444,10 @@ body {
   height: var(--cell);
   background: url("../public/sprites/full_dirt.png") 0 0 / 100% 100%;
   image-rendering: pixelated;
+  cursor: pointer;
+}
+.progress-cell:hover {
+  filter: brightness(1.3);
 }
 .progress-cell[data-dug] {
   background-image: url("../public/sprites/empty-dirt.png");
@@ -166,6 +468,7 @@ body {
   z-index: 2;
   width: var(--cell);
   height: var(--cell);
+  pointer-events: none;
   transition-property: translate;
 }
 .progress-robot .robot {
@@ -360,8 +663,11 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top left;
+  object-fit: contain;
+  object-position: center;
+}
+.shot:has(img) {
+  background: #141414;
 }
 .shot-label {
   display: grid;
@@ -566,7 +872,7 @@ body {
   position: absolute;
   z-index: 3;
   top: calc(4px + (var(--y) + 0.5) * var(--tile));
-  left: calc(4px + (var(--x) + 0.5) * var(--tile) - 6px);
+  left: calc(4px + (var(--x) + 0.5) * var(--tile));
   display: flex;
   align-items: center;
   translate: 0 -50%;
@@ -575,16 +881,22 @@ body {
 }
 .annot::before {
   content: "";
-  width: calc((var(--cols) - var(--x) - 0.5) * var(--tile) + 56px);
-  height: 4px;
+  width: calc((var(--cols) - var(--x) - 0.5) * var(--tile) + 52px);
+  height: 2px;
   margin-right: 18px;
   background: var(--primary);
-  box-shadow:
-    0 3px 0 rgb(0 0 0 / 0.6),
-    -4px -4px 0 var(--primary),
-    -4px 4px 0 var(--primary),
-    0 -4px 0 var(--primary),
-    0 4px 0 var(--primary);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.75);
+}
+.annot::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  translate: 0 -50%;
+  background: var(--primary);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.85);
 }
 .annot em {
   margin-left: 14px;
@@ -596,7 +908,7 @@ body {
 
 /* ------------------------------------------------------------------ kód, sorvégi jegyzetekkel */
 .code {
-  margin: 0;
+  margin: auto 0;
   padding: 24px 0;
   font-family: var(--font-mono);
   font-size: 24px;
@@ -773,85 +1085,137 @@ body {
   }
 }
 
-/* Bányaszalag (components/home/mine-strip.tsx mintájára): a bánya gördül, a robot ás. */
+/* Bányaszalag (a munkapad PixelMap + robot-motion + lighting + effects pontos mása). */
 .mine-strip {
   --tile: 96px;
-  --pattern: 12;
-  --robot: 5;
+  --art: 3px;
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(20, var(--tile));
+  grid-template-rows: repeat(3, var(--tile));
+  width: calc(20 * var(--tile));
+  height: calc(3 * var(--tile));
   overflow: hidden;
   border-block: 4px solid var(--foreground);
 }
-.mine-track {
-  display: flex;
-  width: max-content;
-  animation: mine-scroll 7.2s linear infinite;
-}
-.mine-track > i {
+.mine-cell {
   position: relative;
   width: var(--tile);
   height: var(--tile);
-  flex-shrink: 0;
   background-size: 100% 100%;
   image-rendering: pixelated;
 }
-.mine-track > i > .gold-sprite {
+.mine-cell .gold-sprite {
   position: absolute;
   inset: 0;
 }
-@keyframes mine-scroll {
-  to {
-    translate: calc(var(--pattern) * var(--tile) * -1) 0;
-  }
-}
-.mine-tunnel {
-  position: relative;
-}
-.mine-ahead {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  clip-path: inset(0 0 0 calc((var(--robot) + 0.5) * var(--tile)));
-}
-.mine-robot {
+.mine-robot-wrap {
   --size: var(--tile);
   position: absolute;
-  top: var(--tile);
-  left: calc(var(--robot) * var(--tile));
+  top: 0;
+  left: 0;
   z-index: 3;
-}
-.mine-beam {
-  position: absolute;
-  top: var(--tile);
-  left: calc((var(--robot) + 0.8) * var(--tile));
-  z-index: 2;
-  width: calc(var(--tile) * 5);
+  width: var(--tile);
   height: var(--tile);
-  background: linear-gradient(
-    90deg,
-    rgb(255 215 94 / 0.32) 0 20%,
-    rgb(255 215 94 / 0.2) 20% 45%,
-    rgb(255 215 94 / 0.1) 45% 70%,
-    transparent 70%
-  );
-  clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%);
-  mix-blend-mode: screen;
+  pointer-events: none;
 }
-.mine-shade {
+.mine-robot-wrap .robot {
+  width: 100%;
+  height: 100%;
+}
+.mine-light-wrap {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    90deg,
-    rgb(0 0 0 / 0.75) 0,
-    rgb(0 0 0 / 0.25) calc(var(--robot) * var(--tile)),
-    transparent calc((var(--robot) + 1) * var(--tile)),
-    rgb(0 0 0 / 0.15) calc((var(--robot) + 5) * var(--tile)),
-    rgb(0 0 0 / 0.7) 100%
-  );
+  z-index: 2;
+  overflow: hidden;
   pointer-events: none;
+}
+.mine-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+}
+/* Munkapad effektek (app/globals.css .map-effects pontos mása) */
+.mine-effects {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.fx-cell {
+  position: absolute;
+  top: calc(var(--y) * var(--tile));
+  left: calc(var(--x) * var(--tile));
+  width: var(--tile);
+  height: var(--tile);
+}
+.fx-piece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--art) * 3);
+  height: calc(var(--art) * 3);
+  --fall: 0.35;
+  animation: fx-fly 520ms steps(5, end) both;
+}
+.fx-piece[data-kind="dirt"] {
+  background: #53352f;
+}
+.fx-piece[data-kind="dirt"][data-tone="1"] {
+  background: #442620;
+}
+.fx-piece[data-kind="dirt"][data-tone="2"] {
+  background: #7a5243;
+}
+.fx-piece[data-kind="gold"] {
+  background: var(--primary);
+}
+.fx-piece[data-kind="gold"][data-tone="1"] {
+  background: #ffd75e;
+}
+.fx-piece[data-kind="gold"][data-tone="2"] {
+  background: #fff6cf;
+}
+@keyframes fx-fly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  1% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx) * var(--tile)), calc(-50% + var(--dy) * var(--tile)));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc(-50% + var(--dx) * var(--tile) * 1.2),
+      calc(-50% + (var(--dy) + var(--fall)) * var(--tile))
+    );
+  }
+}
+.fx-flash {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgb(255 230 140 / 0.8) 0 30%,
+    rgb(240 167 0 / 0.35) 0 55%,
+    transparent 0
+  );
+  animation: fx-flash 400ms steps(4, end) both;
+}
+@keyframes fx-flash {
+  0% {
+    opacity: 1;
+    scale: 0.6;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
 }
 
 /* ------------------------------------------------------------------ egyes diák */
@@ -978,7 +1342,8 @@ body {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 48px;
+  justify-content: center;
+  gap: 14px 32px;
   font-size: 26px;
 }
 .legend span {
@@ -1098,7 +1463,7 @@ body {
 /* Lista vonalakkal (extrák, nehézségek) */
 .lines {
   display: grid;
-  margin: 0;
+  margin: auto 0;
   padding: 0;
   list-style: none;
 }
@@ -1133,9 +1498,28 @@ body {
 /* Architektúra: rajzolt ábra */
 .arch {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 112px auto 112px 1fr;
   align-items: center;
+  gap: 24px;
   flex: 1;
+}
+.arch-bridge {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.arch-bridge::before,
+.arch-bridge::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  background: var(--primary);
+}
+.arch-bridge span {
+  flex: 1;
+  height: 0;
+  border-top: 4px dashed var(--primary);
 }
 .arch-side {
   display: grid;
@@ -1163,23 +1547,8 @@ body {
   display: grid;
   justify-items: center;
   gap: 24px;
-  margin: 0 96px;
   padding: 48px 56px;
   text-align: center;
-}
-.arch-core::before,
-.arch-core::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 96px;
-  border-top: 6px dashed var(--primary);
-}
-.arch-core::before {
-  right: 100%;
-}
-.arch-core::after {
-  left: 100%;
 }
 .arch-core .art {
   --w: 192px;
@@ -1276,6 +1645,12 @@ body {
   gap: 14px;
   padding: 36px 32px 40px 64px;
   background: url("../public/sprites/timber-post.png") 0 0 / 32px 64px repeat-y;
+}
+.day:last-child {
+  padding-right: 64px;
+  background:
+    url("../public/sprites/timber-post.png") 0 0 / 32px 64px repeat-y,
+    url("../public/sprites/timber-post.png") 100% 0 / 32px 64px repeat-y;
 }
 .day-date {
   font-family: var(--font-tiny);
@@ -1393,6 +1768,209 @@ body {
 .honest .ico {
   font-size: 44px;
   color: var(--brick-text);
+}
+
+/* Designnyelv: tervezőasztal / vizuális tervlap */
+.design-slide {
+  background-image: radial-gradient(rgb(234 231 221 / 0.08) 2px, transparent 0);
+  background-size: 32px 32px;
+}
+.design-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.wb-scatter {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 20px;
+  background: rgb(20 20 20 / 0.85);
+  border: 2px dashed var(--border);
+}
+.wb-scatter img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.spec-board {
+  display: grid;
+  grid-template-columns: 1.05fr 0.9fr 1.05fr;
+  gap: 28px;
+  margin-top: 36px;
+}
+.spec-box {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+}
+.font-specimens,
+.color-specimens,
+.ui-specimens {
+  display: grid;
+  gap: 16px;
+}
+.font-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border);
+}
+.font-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.font-row small {
+  font-family: var(--font-read);
+  font-size: 18px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.swatch-line {
+  display: grid;
+  grid-template-columns: 44px 108px 1fr;
+  align-items: center;
+  gap: 16px;
+  font-size: 22px;
+}
+.swatch-line i {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--foreground);
+}
+.swatch-line b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.swatch-line span {
+  font-family: var(--font-read);
+  font-size: 20px;
+  color: var(--muted-foreground);
+}
+.ui-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.spec-err {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: rgb(140 52 43 / 0.2);
+  border: 2px solid var(--brick);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--brick-text);
+}
+.spec-note {
+  margin: 4px 0 0;
+  font-family: var(--font-read);
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+.wb-tray {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: auto;
+  padding: 18px 24px;
+  background: rgb(27 27 27 / 0.85);
+  border: 2px solid var(--border);
+}
+.wb-items {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.wb-items img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.wb-items .ico {
+  font-size: 32px;
+  color: var(--primary);
+}
+.wb-tile {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  border: 2px solid var(--border);
+}
+.wb-tile .gold-sprite {
+  position: absolute;
+  inset: 0;
+}
+
+/* Kézzel rajzolva: a saját sprite-ok sorban */
+.craft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+}
+.no-ai-stamp {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 36px;
+  flex-shrink: 0;
+  background: var(--card);
+}
+.no-ai-crossed {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px 20px;
+  font-family: var(--font-tiny);
+  font-size: 52px;
+  line-height: 1;
+  color: var(--muted-foreground);
+}
+.no-ai-x {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  font-size: 112px;
+  color: var(--brick-text);
+  filter: drop-shadow(0 4px 0 #141414);
+}
+.no-ai-sub {
+  color: var(--primary);
+}
+.craft-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: auto;
+  padding-top: 40px;
+  border-top: 2px solid var(--border);
+}
+.craft-item {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  font-size: 22px;
+  color: var(--muted-foreground);
+}
+.craft-sprite {
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+  border: 2px solid var(--border);
 }
 
 /* Nehézségek: bal oldalt a gond, jobbra a megoldás */
