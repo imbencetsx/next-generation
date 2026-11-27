@@ -367,10 +367,14 @@ const WALK_FRAMES = 3;
 const MAX_WALK_MS = 1600;
 
 const progress = document.querySelector(".progress");
-const progressCells = slides.map((slide) => {
+const progressCells = slides.map((slide, index) => {
   const cell = document.createElement("i");
   cell.className = "progress-cell";
+  cell.title = `${index + 1}. ${slide.dataset.title ?? ""}`;
   if (slide.classList.contains("divider")) cell.dataset.gold = "";
+  cell.addEventListener("click", () => {
+    if (index !== current) show(index, index > current ? "forward" : "back");
+  });
   progress.append(cell);
   return cell;
 });
