@@ -427,10 +427,135 @@ function walkTo(target, instant) {
   );
 }
 
-// ------------------------------------------------------------------ lapozás
+// ------------------------------------------------------------------ lapozás + egyedi átmenetek
 const chapterLabel = document.querySelector("[data-chapter-label]");
 const pageNumber = document.querySelector("[data-page]");
 const pad = (n) => String(n).padStart(2, "0");
+const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
+
+const txOverlay = document.createElement("div");
+txOverlay.className = "tx-overlay";
+txOverlay.setAttribute("aria-hidden", "true");
+stage.append(txOverlay);
+let txTimer = null;
+
+function pickTransition(slide, index) {
+  if (slide.classList.contains("divider")) return "robot-drill";
+  const title = slide.dataset.title ?? "";
+  if (["Ez itt a bánya", "Munkapad", "Térképszerkesztő", "Nehézségek"].includes(title)) {
+    return "brick-wall";
+  }
+  if (title === "Ez itt a nyelv") {
+    return "screen-crack";
+  }
+  if (["Ranglista", "Számokban", "Kézzel rajzolva", "Köszönjük"].includes(title)) {
+    return "gold-sparkles";
+  }
+  if (["Designnyelv", "A csapat", "Három nap"].includes(title)) {
+    return "timber-gate";
+  }
+  if (["Kezdjük egy kérdéssel", "AI", "Hogyan tovább"].includes(title)) {
+    return "pixel-iris";
+  }
+  return index % 2 === 0 ? "dirt-collapse" : "tunnel-dig";
+}
+
+function playTransition(slide, index, direction) {
+  clearTimeout(txTimer);
+  txOverlay.innerHTML = "";
+  if (REDUCED_MOTION.matches) return;
+
+  const kind = pickTransition(slide, index);
+  let duration = 480;
+
+  if (kind === "robot-drill") {
+    duration = 640;
+    const dir = direction === "back" ? "w" : "e";
+    txOverlay.innerHTML = `
+      <div class="tx-curtain"></div>
+      <div class="tx-giant-robot">
+        <i class="robot" data-dir="${dir}"></i>
+        <span class="drill-sparks">
+          <i data-spark="0"></i><i data-spark="1"></i><i data-spark="2"></i><i data-spark="3"></i><i data-spark="4"></i>
+        </span>
+      </div>`;
+  } else if (kind === "brick-wall" || kind === "dirt-collapse") {
+    duration = 680;
+    const cols = 12;
+    const rows = 7;
+    const cls = kind === "brick-wall" ? "tx-brick" : "tx-dirt-tile";
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const wave = direction === "back" ? cols - 1 - c : c;
+        const delay = Math.round(wave * 22 + ((r * 37 + c * 19) % 60));
+        cells.push(`<i class="${cls}" style="animation-delay:${delay}ms"></i>`);
+      }
+    }
+    txOverlay.innerHTML = `<div class="tx-bricks">${cells.join("")}</div>`;
+  } else if (kind === "gold-sparkles") {
+    duration = 520;
+    const chips = Array.from({ length: 34 }, (_, i) => {
+      const sx = `${10 + ((i * 29) % 80)}%`;
+      const sy = `${15 + ((i * 43) % 70)}%`;
+      const ang = (i / 34) * Math.PI * 2;
+      const dist = 120 + ((i * 97) % 240);
+      const tx = `${Math.round(Math.cos(ang) * dist)}px`;
+      const ty = `${Math.round(Math.sin(ang) * dist)}px`;
+      const sz = `${12 + (i % 3) * 8}px`;
+      const delay = (i % 5) * 28;
+      return `<i class="tx-gold-chip" data-tone="${i % 3}" style="--sx:${sx};--sy:${sy};--sz:${sz};--tx:${tx};--ty:${ty};animation-delay:${delay}ms"></i>`;
+    }).join("");
+    txOverlay.innerHTML = chips;
+  } else if (kind === "timber-gate") {
+    duration = 480;
+    txOverlay.innerHTML = `<div class="tx-gate-left"></div><div class="tx-gate-right"></div>`;
+  } else if (kind === "pixel-iris") {
+    duration = 460;
+    txOverlay.innerHTML = `<div class="tx-iris"></div>`;
+  } else if (kind === "screen-crack") {
+    duration = 760;
+    // Pixeles üvegtörés: 120×68 rácsra rajzolt lépcsős repedések középről (60, 34)
+    const crackPath = [
+      // Központi becsapódás
+      "M58 32h4v4h-4z",
+      // Balra-fel repedés
+      "M56 30h2v2h-2z M52 28h4v2h-4z M48 24h4v4h-4z M42 20h6v2h-6z M36 16h6v4h-6z M28 12h8v2h-8z M18 8h10v2h-10z M8 4h10v2h-10z",
+      // Jobbra-fel repedés
+      "M62 30h4v2h-4z M66 26h4v4h-4z M70 22h6v2h-6z M76 16h6v4h-6z M84 12h8v2h-8z M94 6h10v4h-10z M106 2h8v2h-8z",
+      // Balra-le repedés
+      "M54 36h4v2h-4z M48 38h6v2h-6z M40 42h8v2h-8z M32 46h8v4h-8z M22 52h10v2h-10z M12 58h10v4h-10z M2 64h10v2h-10z",
+      // Jobbra-le repedés
+      "M62 36h4v2h-4z M66 38h6v4h-6z M74 44h6v2h-6z M82 48h8v4h-8z M92 54h10v2h-10z M104 60h10v4h-10z",
+      // Függőleges és vízszintes elágazások
+      "M59 22h2v10h-2z M57 12h2v10h-2z M55 2h2v10h-2z",
+      "M59 38h2v10h-2z M61 48h2v10h-2z M63 58h2v10h-2z",
+      "M34 33h22v2h-22z M14 31h20v2h-20z M2 33h12v2h-12z",
+      "M64 33h24v2h-24z M88 31h18v2h-18z M106 33h14v2h-14z",
+    ].join(" ");
+    txOverlay.innerHTML = `
+      <svg class="tx-crack-svg" viewBox="0 0 120 68" preserveAspectRatio="none">
+        <rect width="120" height="68" fill="rgba(20,20,20,0.55)" />
+        <path d="${crackPath}" fill="#eae7dd" />
+        <path d="M57 31h6v6h-6z" fill="#f0a700" />
+      </svg>
+      <div class="tx-ram-robot">
+        <i class="robot" data-dir="s"></i>
+      </div>`;
+  } else {
+    duration = 620;
+    txOverlay.innerHTML = `
+      <div class="tx-bands">
+        <i class="tx-band" style="animation-delay:0ms"></i>
+        <i class="tx-band" style="animation-delay:70ms"></i>
+        <i class="tx-band" style="animation-delay:140ms"></i>
+      </div>`;
+  }
+
+  txTimer = setTimeout(() => {
+    txOverlay.innerHTML = "";
+  }, duration);
+}
 
 function show(index, direction = "forward", instant = false) {
   const next = Math.max(0, Math.min(slides.length - 1, index));
@@ -442,6 +567,8 @@ function show(index, direction = "forward", instant = false) {
   stage.dataset.chrome = slide.dataset.chrome === "off" ? "off" : "on";
   slide.classList.add("is-active");
   slide.querySelectorAll(".rise").forEach((el, i) => el.style.setProperty("--i", el.dataset.i ?? i));
+
+  if (!instant) playTransition(slide, current, direction);
 
   chapterLabel.textContent = slide.dataset.chapter ?? "";
   pageNumber.innerHTML = `<b>${pad(current + 1)}</b> / ${pad(slides.length)}`;
