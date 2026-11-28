@@ -425,39 +425,8 @@ body {
   font-weight: 400;
   color: var(--foreground);
 }
-.stage[data-chrome="off"] .progress,
-.stage[data-chrome="off"] .chrome-meta {
-  display: none;
-}
 .stage[data-chrome="off"] .chrome {
-  justify-content: flex-end;
-}
-.slide-nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.nav-btn {
-  --u: 2px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  color: var(--foreground);
-  cursor: pointer;
-}
-.nav-btn:hover {
-  --frame: var(--frame-primary);
-  color: var(--primary);
-}
-.nav-btn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-.nav-btn[disabled] {
-  opacity: 0.3;
-  cursor: default;
+  display: none;
 }
 
 /* Haladásjelző: minden dia egy mező; a robot úgy lép a következőre, mint a játékban. */

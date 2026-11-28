@@ -5,6 +5,7 @@ const STAGE_HEIGHT = 1080;
 /** Ennél keskenyebbre nem húzzuk össze a színpadot: keskeny ablakban inkább magasabb lesz. */
 const MIN_STAGE_WIDTH = 1728;
 const SPRITES = "../sprites/";
+const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
 const NEXT_KEYS = new Set(["ArrowRight", "d", "D"]);
 const PREV_KEYS = new Set(["ArrowLeft", "a", "A"]);
 const FULLSCREEN_KEYS = new Set(["f", "F"]);
@@ -455,7 +456,6 @@ function walkTo(target, instant) {
 const chapterLabel = document.querySelector("[data-chapter-label]");
 const pageNumber = document.querySelector("[data-page]");
 const pad = (n) => String(n).padStart(2, "0");
-const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
 
 const txOverlay = document.createElement("div");
 txOverlay.className = "tx-overlay";
@@ -581,11 +581,6 @@ function playTransition(slide, index, direction) {
   }, duration);
 }
 
-const prevBtn = document.querySelector('[data-nav="prev"]');
-const nextBtn = document.querySelector('[data-nav="next"]');
-prevBtn?.addEventListener("click", () => show(current - 1, "back"));
-nextBtn?.addEventListener("click", () => show(current + 1, "forward"));
-
 function show(index, direction = "forward", instant = false) {
   const next = Math.max(0, Math.min(slides.length - 1, index));
   if (next === current && slides[next].classList.contains("is-active")) return;
@@ -605,8 +600,6 @@ function show(index, direction = "forward", instant = false) {
     if (i === current) cell.setAttribute("aria-current", "step");
     else cell.removeAttribute("aria-current");
   });
-  if (prevBtn) prevBtn.disabled = current === 0;
-  if (nextBtn) nextBtn.disabled = current === slides.length - 1;
   walkTo(current, instant);
 
   history.replaceState(null, "", `#${current + 1}`);
