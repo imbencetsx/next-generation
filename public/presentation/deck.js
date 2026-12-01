@@ -5,6 +5,7 @@ const STAGE_HEIGHT = 1080;
 /** Ennél keskenyebbre nem húzzuk össze a színpadot: keskeny ablakban inkább magasabb lesz. */
 const MIN_STAGE_WIDTH = 1728;
 const SPRITES = "../sprites/";
+const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
 const NEXT_KEYS = new Set(["ArrowRight", "d", "D"]);
 const PREV_KEYS = new Set(["ArrowLeft", "a", "A"]);
 const FULLSCREEN_KEYS = new Set(["f", "F"]);
@@ -120,12 +121,12 @@ for (const block of document.querySelectorAll("pre.code[data-minescript]")) {
 }
 
 // ------------------------------------------------------------------ bányaszalag (munkapad PixelMap + robot-motion + lighting + effects pontos mása)
-const STRIP_COLS = 20;
+const STRIP_COLS = 28;
 const STRIP_ROWS = 3;
 const STRIP_TILE = 96;
-const STRIP_CEILING = "wwdwwwddwwdwwwdwwwdd";
-const STRIP_FLOOR = "dwwwdwwdwwwddwwwdwwd";
-const STRIP_GOLD = new Set([3, 7, 11, 15, 18]);
+const STRIP_CEILING = "wwdwwwddwwdwwwdwwwddwwdwwwdd";
+const STRIP_FLOOR = "dwwwdwwdwwwddwwwdwwddwwwdwwd";
+const STRIP_GOLD = new Set([3, 7, 11, 15, 19, 23, 26]);
 const STRIP_STEP_MS = 460;
 const STRIP_CELL_MS = 200;
 const STRIP_JUMPS = 4;
@@ -285,6 +286,15 @@ function initMineStrip(strip) {
     placeRobot(0, false);
   }
 
+  if (REDUCED_MOTION.matches) {
+    for (let x = 0; x <= 4; x++) {
+      tunnelCells[x].style.backgroundImage = `url(${SPRITES}empty-dirt.png)`;
+      tunnelCells[x].innerHTML = "";
+    }
+    placeRobot(4, false);
+    return;
+  }
+
   placeRobot(0, false);
 
   setInterval(() => {
@@ -300,7 +310,8 @@ function initMineStrip(strip) {
       return;
     }
 
-    if (robotX >= STRIP_COLS - 1) {
+    const maxCol = Math.max(8, Math.min(STRIP_COLS - 1, Math.floor((strip.clientWidth || 1920) / STRIP_TILE) - 1));
+    if (robotX >= maxCol) {
       resetStrip();
       return;
     }
@@ -368,9 +379,11 @@ const MAX_WALK_MS = 1600;
 
 const progress = document.querySelector(".progress");
 const progressCells = slides.map((slide, index) => {
-  const cell = document.createElement("i");
+  const cell = document.createElement("button");
+  cell.type = "button";
   cell.className = "progress-cell";
   cell.title = `${index + 1}. ${slide.dataset.title ?? ""}`;
+  cell.setAttribute("aria-label", `${index + 1}. dia: ${slide.dataset.title ?? ""}`);
   if (slide.classList.contains("divider")) cell.dataset.gold = "";
   cell.addEventListener("click", () => {
     if (index !== current) show(index, index > current ? "forward" : "back");
@@ -394,6 +407,14 @@ function digUpTo(index) {
 function walkTo(target, instant) {
   walkTimers.forEach(clearTimeout);
   walkTimers = [];
+  // Ha félbeszakítunk egy folyamatban lévő sétát, rögzítsük a jelenlegi pozíciót, hogy ne nézzen rossz irányba.
+  if (walker.hasAttribute("data-moving")) {
+    const renderedX = parseFloat(getComputedStyle(walker).translate) || 0;
+    robotAt = Math.round(renderedX / PROGRESS_CELL);
+    walker.style.transition = "none";
+    walker.style.translate = `${robotAt * PROGRESS_CELL}px 0`;
+    void walker.offsetWidth;
+  }
   const cells = Math.abs(target - robotAt);
   const from = robotAt;
   robotAt = target;
@@ -435,7 +456,6 @@ function walkTo(target, instant) {
 const chapterLabel = document.querySelector("[data-chapter-label]");
 const pageNumber = document.querySelector("[data-page]");
 const pad = (n) => String(n).padStart(2, "0");
-const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
 
 const txOverlay = document.createElement("div");
 txOverlay.className = "tx-overlay";
@@ -498,7 +518,7 @@ function playTransition(slide, index, direction) {
     }
     txOverlay.innerHTML = `<div class="tx-bricks">${cells.join("")}</div>`;
   } else if (kind === "gold-sparkles") {
-    duration = 520;
+    duration = 600;
     const chips = Array.from({ length: 34 }, (_, i) => {
       const sx = `${10 + ((i * 29) % 80)}%`;
       const sy = `${15 + ((i * 43) % 70)}%`;
@@ -576,6 +596,10 @@ function show(index, direction = "forward", instant = false) {
 
   chapterLabel.textContent = slide.dataset.chapter ?? "";
   pageNumber.innerHTML = `<b>${pad(current + 1)}</b> / ${pad(slides.length)}`;
+  progressCells.forEach((cell, i) => {
+    if (i === current) cell.setAttribute("aria-current", "step");
+    else cell.removeAttribute("aria-current");
+  });
   walkTo(current, instant);
 
   history.replaceState(null, "", `#${current + 1}`);
@@ -592,6 +616,13 @@ addEventListener("keydown", (event) => {
   if (NEXT_KEYS.has(event.key)) show(current + 1, "forward");
   else if (PREV_KEYS.has(event.key)) show(current - 1, "back");
   else if (FULLSCREEN_KEYS.has(event.key)) toggleFullscreen();
+});
+
+addEventListener("hashchange", () => {
+  const target = Number(location.hash.slice(1)) - 1;
+  if (Number.isInteger(target) && target >= 0 && target < slides.length && target !== current) {
+    show(target, target > current ? "forward" : "back", true);
+  }
 });
 
 const startAt = Number(location.hash.slice(1)) - 1;

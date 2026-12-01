@@ -34,11 +34,11 @@
   <body>
     <main class="stage" aria-live="polite">
       <!-- Lábléc: a járat a robottal, a fejezet és az oldalszám (a borítón, az elválasztókon és a záráson rejtve) -->
-      <footer class="chrome" aria-hidden="true">
-        <div class="progress"></div>
+      <footer class="chrome">
+        <div class="progress" role="navigation" aria-label="Diák közötti ugrás"></div>
         <div class="chrome-meta">
           <p class="eyebrow" data-chapter-label></p>
-          <p class="page-number" data-page></p>
+          <p class="page-number" data-page aria-live="polite"></p>
         </div>
       </footer>
 
@@ -100,17 +100,19 @@
         <div class="spacer"></div>
         <figure class="map-figure rise" style="margin: auto 0">
           <div
+            role="img"
+            aria-label="7×12-es bányatérkép: a robot észak felé néz, láthatóak a felfedezett és felfedezetlen mezők, falak és aranyrögök."
             data-map="7 12
 ############
-#....^#..@.#
-#.@...#....#
+#.@..^#....#
+#.....#....#
 #.....#.#..#
-#.....@.#@.#
-#..@..#....#
+#.....@.#..#
+#..@..#..@.#
 ############"
             data-explored=".....x......
 .....x......
-.....x......
+.....xx.....
 .xxxxxx.....
 ............
 ............
@@ -120,7 +122,7 @@
           <span class="annot" style="--x: 6; --y: 2">fal <em>ide nem léphet</em></span>
           <span class="annot" style="--x: 3; --y: 3">itt már járt <em>felfedezett mező</em></span>
           <span class="annot" style="--x: 6; --y: 4">arany! <em>ezért vagyunk itt</em></span>
-          <span class="annot" style="--x: 9; --y: 5">ide még nem nézett be</span>
+          <span class="annot" style="--x: 8; --y: 5">ide még nem nézett be</span>
         </figure>
       </section>
 
@@ -203,13 +205,16 @@ print count #> a folyosón kiírja: 3</pre>
       <section class="slide" data-title="Munkapad" data-chapter="01 · Mit csináltunk">
         <h2 class="title rise">Itt történik minden.</h2>
         <div class="screen">
-          <div class="shot rise" style="aspect-ratio: 2000 / 1252; height: 100%; width: auto; justify-self: center">
-            <img src="shots/workbench.png" alt="A munkapad futás közben" />
-            <span class="pin" style="left: 38%; top: 38%">1</span>
-            <span class="pin" style="left: 44%; top: 11%">2</span>
-            <span class="pin" style="left: 88%; top: 22%">3</span>
-            <span class="pin" style="left: 42%; top: 75%">4</span>
-            <span class="pin" style="left: 32%; top: 18%">5</span>
+          <div
+            class="shot rise"
+            style="aspect-ratio: 2000 / 1252; max-width: 100%; max-height: 100%; height: 100%; justify-self: center"
+          >
+            <img src="shots/workbench.png" alt="A munkapad" />
+            <span class="pin" style="left: 24%; top: 38%">1</span>
+            <span class="pin" style="left: 26%; top: 13.5%">2</span>
+            <span class="pin" style="left: 74.5%; top: 47%">3</span>
+            <span class="pin" style="left: 36%; top: 82%">4</span>
+            <span class="pin" style="left: 19%; top: 20%">5</span>
           </div>
           <div class="legend rise">
             <span><b class="pin">1</b>kódszerkesztő</span>
@@ -223,7 +228,7 @@ print count #> a folyosón kiírja: 3</pre>
 
       <!-- ============================================================ 08 Térképszerkesztő -->
       <section class="slide" data-title="Térképszerkesztő" data-chapter="01 · Mit csináltunk">
-        <div class="duo" style="grid-template-columns: 640px 1fr">
+        <div class="duo" style="grid-template-columns: minmax(400px, 560px) minmax(0, 1fr)">
           <div>
             <h2 class="title rise">Pályát is rajzolhatsz.</h2>
             <p class="lead rise">
@@ -250,7 +255,10 @@ print count #> a folyosón kiírja: 3</pre>
               >
             </div>
           </div>
-          <div class="shot rise" style="aspect-ratio: 1668 / 1936; height: 100%; width: auto; justify-self: center">
+          <div
+            class="shot rise"
+            style="aspect-ratio: 1668 / 1936; max-width: 100%; max-height: 100%; height: 100%; justify-self: center"
+          >
             <img src="shots/map-editor.png" alt="A térképszerkesztő" />
           </div>
         </div>
@@ -326,23 +334,23 @@ print count #> a folyosón kiírja: 3</pre>
       <!-- ============================================================ Ranglista -->
       <section class="slide" data-title="Ranglista" data-chapter="01 · Mit csináltunk">
         <div class="duo">
-          <div class="podium rise" aria-hidden="true">
+          <div class="podium rise" aria-label="Dobogó: 1. hely B3NC3, 2. hely B4LÁZ5, 3. hely L3V1">
             <div class="podium-step" data-place="2">
-              <i class="robot" data-dir="s" data-bob style="--size: 160px"></i>
+              <i class="robot" data-dir="s" data-bob style="--size: 160px" aria-hidden="true"></i>
               <div class="podium-block">
                 <span class="medal" data-place="2">2</span>
                 <span class="podium-name">B4LÁZ5</span>
               </div>
             </div>
             <div class="podium-step" data-place="1">
-              <i class="robot cheer" data-dir="s" data-skin="bence" style="--size: 160px"></i>
+              <i class="robot cheer" data-dir="s" data-skin="bence" style="--size: 160px" aria-hidden="true"></i>
               <div class="podium-block">
                 <span class="medal" data-place="1">1</span>
                 <span class="podium-name">B3NC3</span>
               </div>
             </div>
             <div class="podium-step" data-place="3">
-              <i class="robot" data-dir="s" data-skin="levi" data-bob style="--size: 160px"></i>
+              <i class="robot" data-dir="s" data-skin="levi" data-bob style="--size: 160px" aria-hidden="true"></i>
               <div class="podium-block">
                 <span class="medal" data-place="3">3</span>
                 <span class="podium-name">L3V1</span>
@@ -387,7 +395,7 @@ print count #> a folyosón kiírja: 3</pre>
         <div class="design-head">
           <div>
             <p class="eyebrow rise">Tervrajz · Specifikáció</p>
-            <h2 class="title rise" style="margin-top: 12px">Két szín, négy betű, éles pixelkeretek.</h2>
+            <h2 class="title rise" style="margin-top: 12px">Két szín, négy betűtípus, éles pixelkeretek.</h2>
           </div>
           <div class="wb-scatter rise" aria-hidden="true">
             <img src="art/lock_32x32.png" alt="" />
@@ -467,7 +475,9 @@ print count #> a folyosón kiírja: 3</pre>
                 <i class="ico" data-icon="warning-diamond"></i>
                 <span>E_BEDROCK_HIT · Csak hibánál</span>
               </div>
-              <p class="spec-note">Kilencszeletes SVG-keret (`--u: 3px`), nulla `border-radius`, éles sarkok.</p>
+              <p class="spec-note">
+                Kilencszeletes SVG-keret (<code>--u: 3px</code>), nulla <code>border-radius</code>, éles sarkok.
+              </p>
             </div>
           </div>
         </div>
@@ -507,26 +517,26 @@ print count #> a folyosón kiírja: 3</pre>
               robotok minden képkockája saját kézzel rajzolt munka.
             </p>
           </div>
-          <div class="no-ai-stamp pf rise" aria-hidden="true">
-            <i class="robot" data-dir="s" data-skin="bence" data-bob style="--size: 160px"></i>
+          <div class="no-ai-stamp pf rise">
+            <i class="robot" data-dir="s" data-skin="bence" data-bob style="--size: 160px" aria-hidden="true"></i>
             <div class="no-ai-crossed">
-              <span>AI ART</span>
-              <i class="ico no-ai-x" data-icon="close"></i>
+              <i class="ico no-ai-x" data-icon="close" aria-hidden="true"></i>
+              <span>AI-MENTES PIXELGRAFIKA</span>
             </div>
-            <span class="eyebrow no-ai-sub">AI ART MENTES · 100% EMBERI</span>
+            <span class="eyebrow no-ai-sub">100% EMBERI MUNKA</span>
           </div>
         </div>
-        <div class="craft-row rise" aria-hidden="true">
+        <div class="craft-row rise">
           <div class="craft-item">
-            <i class="robot" data-dir="s" data-bob style="--size: 144px"></i>
+            <i class="robot" data-dir="s" data-bob style="--size: 144px" aria-hidden="true"></i>
             <span>B4LÁZ5</span>
           </div>
           <div class="craft-item">
-            <i class="robot" data-dir="s" data-skin="bence" data-bob style="--size: 144px"></i>
+            <i class="robot" data-dir="s" data-skin="bence" data-bob style="--size: 144px" aria-hidden="true"></i>
             <span>B3NC3</span>
           </div>
           <div class="craft-item">
-            <i class="robot" data-dir="s" data-skin="levi" data-bob style="--size: 144px"></i>
+            <i class="robot" data-dir="s" data-skin="levi" data-bob style="--size: 144px" aria-hidden="true"></i>
             <span>L3V1</span>
           </div>
           <div class="craft-item">
@@ -583,7 +593,7 @@ print count #> a folyosón kiírja: 3</pre>
             <div class="crew-figures">
               <i class="robot" data-dir="s" data-skin="bence" data-bob></i>
               <div class="art" data-art="Portré" data-size="40×40 px">
-                <img src="art/miner_portrait_40x40.png" alt="B3NC3 portré" />
+                <img src="art/miner_portrait_40x40.png" alt="B3NC3 portré" data-skin="bence" />
               </div>
             </div>
             <div class="crew-text">
@@ -595,7 +605,7 @@ print count #> a folyosón kiírja: 3</pre>
             <div class="crew-figures">
               <i class="robot" data-dir="s" data-skin="levi" data-bob></i>
               <div class="art" data-art="Portré" data-size="40×40 px">
-                <img src="art/explorer_portrait_40x40.png" alt="L3V1 portré" />
+                <img src="art/explorer_portrait_40x40.png" alt="L3V1 portré" data-skin="levi" />
               </div>
             </div>
             <div class="crew-text">
@@ -606,7 +616,7 @@ print count #> a folyosón kiírja: 3</pre>
         </div>
       </section>
 
-      <!-- ============================================================ 15 Idővonal -->
+      <!-- ============================================================ Három nap -->
       <section class="slide" data-title="Három nap" data-chapter="03 · Hogyan dolgoztunk">
         <h2 class="title rise">Három nap a bányában.</h2>
         <p class="lead rise">A commitokból összerakva.</p>
