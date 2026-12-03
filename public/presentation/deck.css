@@ -1505,6 +1505,75 @@ img[data-skin="bence"] {
   color: var(--muted-foreground);
 }
 
+/* Technológiai stack */
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0;
+  margin: 48px 0 0;
+  list-style: none;
+}
+.tech-card {
+  --u: 2px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: 14px 16px;
+  padding: 20px 22px 22px;
+}
+.tech-card img {
+  display: block;
+  image-rendering: pixelated;
+}
+.tech-card h3,
+.tech-flow h3 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+.tech-card p {
+  grid-column: 1 / -1;
+  align-self: start;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-family: var(--font-read);
+  font-size: 26px;
+  line-height: 1.25;
+}
+.tech-flow {
+  margin-top: 38px;
+  padding: 4px 0 4px 24px;
+  border-left: 4px solid var(--primary);
+}
+.tech-flow h3 {
+  color: var(--primary);
+}
+.tech-flow ol,
+.tech-flow li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.tech-flow ol {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 26px/1.2 var(--font-read);
+}
+.tech-flow code {
+  font-family: var(--font-mono);
+}
+.tech-flow li {
+  gap: 10px;
+}
+.tech-flow li .ico {
+  margin-right: 8px;
+  color: var(--primary);
+}
+
 /* Architektúra: rajzolt ábra */
 .arch {
   display: grid;
