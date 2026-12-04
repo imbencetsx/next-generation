@@ -386,6 +386,139 @@ print count #> a folyosón kiírja: 3</pre>
         </div>
       </section>
 
+      <!-- ============================================================ A motor és a felület kódban -->
+      <section class="slide source-slide" data-title="Hogyan fordul le a ciklus?" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Hogyan fordul le a ciklus?</h2>
+        <p class="lead rise">A fordító a ciklustörzs végére visszaugrást ír a feltételhez.</p>
+        <figure class="source-file pf rise">
+          <figcaption>lib/syntax/compiler.ts:72</figcaption>
+          <pre
+            class="code source-code"
+          ><code><span class="source-keyword">case</span> <span class="source-string">"while"</span><span class="source-operator">:</span> {
+  <span class="source-keyword">const</span> index <span class="source-operator">=</span> code.length;
+  <span class="source-comment">// Üres törzsnél a feltétel önmagára mutat: minden ellenőrzés egy feldolgozott sor (D2).</span>
+  <span class="source-keyword">const</span> instruction <span class="source-operator">=</span> {
+    kind<span class="source-operator">:</span> <span class="source-string">"while"</span> <span class="source-keyword">as</span> <span class="source-type">const</span>,
+    span<span class="source-operator">:</span> node.span,
+    cond<span class="source-operator">:</span> node.cond,
+    whenTrue<span class="source-operator">:</span> index,
+    whenFalse<span class="source-operator">:</span> <span class="source-literal">END</span>,
+  };
+  code.<span class="source-function">push</span>(instruction);
+  <span class="source-keyword">const</span> body <span class="source-operator">=</span> <span class="source-function">emitBlock</span>(node.body);
+<span class="source-focus">  <span class="source-keyword">if</span> (body.entry <span class="source-operator">!==</span> <span class="source-literal">null</span>) instruction.whenTrue <span class="source-operator">=</span> body.entry;</span>
+  <span class="source-comment">// A törzs végéről mindig a feltételhez ugrunk vissza.</span>
+<span class="source-focus">  <span class="source-keyword">for</span> (<span class="source-keyword">const</span> exit <span class="source-keyword">of</span> body.exits) <span class="source-function">exit</span>(index);</span>
+  <span class="source-keyword">return</span> [
+    (target) <span class="source-operator">=&gt;</span> {
+      instruction.whenFalse <span class="source-operator">=</span> target;
+    },
+  ];
+}</code></pre>
+        </figure>
+      </section>
+
+      <section class="slide source-slide" data-title="Mit számol a motor lépésnek?" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Mit számol a motor lépésnek?</h2>
+        <p class="lead rise">
+          Egy feldolgozott programsor egy lépés. A motor futásonként legfeljebb 1000 sort dolgoz fel.
+        </p>
+        <figure class="source-file pf rise">
+          <figcaption>lib/interpreter.ts:140</figcaption>
+          <pre
+            class="code source-code"
+          ><code><span class="source-function">step</span>()<span class="source-operator">:</span> <span class="source-type">StepEvent</span> <span class="source-operator">|</span> <span class="source-literal">null</span> {
+  <span class="source-keyword">if</span> (<span class="source-keyword">this</span>.status <span class="source-operator">!==</span> <span class="source-string">"running"</span>) <span class="source-keyword">return</span> <span class="source-literal">null</span>;
+  <span class="source-keyword">const</span> instruction <span class="source-operator">=</span> <span class="source-keyword">this</span>.code[<span class="source-keyword">this</span>.pc];
+  <span class="source-keyword">const</span> line <span class="source-operator">=</span> instruction.span.line;
+  <span class="source-keyword">const</span> event<span class="source-operator">:</span> <span class="source-type">StepEvent</span> <span class="source-operator">=</span> { line, kind<span class="source-operator">:</span> instruction.kind, path<span class="source-operator">:</span> [] };
+  <span class="source-keyword">this</span>.line <span class="source-operator">=</span> line;
+  <span class="source-keyword">try</span> {
+    <span class="source-comment">// Az 1000. sor után a következő sor már nem dolgozható fel.</span>
+<span class="source-focus">    <span class="source-keyword">if</span> (<span class="source-keyword">this</span>.steps <span class="source-operator">&gt;</span><span class="source-operator">=</span> <span class="source-literal">MAX_LINES</span>) <span class="source-keyword">throw</span> <span class="source-keyword">this</span>.<span class="source-function">limitFailure</span>(instruction);</span>
+<span class="source-focus">    <span class="source-keyword">this</span>.steps<span class="source-operator">++</span>;</span>
+    <span class="source-keyword">this</span>.lineHits[line]<span class="source-operator">++</span>;
+<span class="source-focus">    <span class="source-keyword">this</span>.pc <span class="source-operator">=</span> <span class="source-keyword">this</span>.<span class="source-function">execute</span>(instruction, event);</span>
+    <span class="source-keyword">if</span> (<span class="source-keyword">this</span>.pc <span class="source-operator">===</span> <span class="source-literal">END</span>) <span class="source-keyword">this</span>.status <span class="source-operator">=</span> <span class="source-string">"done"</span>;
+  } <span class="source-keyword">catch</span> (failure) {
+    <span class="source-keyword">if</span> (<span class="source-operator">!</span>(failure <span class="source-keyword">instanceof</span> RunFailure)) <span class="source-keyword">throw</span> failure;
+    <span class="source-comment">// … a futásidejű hiba részletei</span>
+    <span class="source-keyword">this</span>.status <span class="source-operator">=</span> <span class="source-string">"error"</span>;
+  }
+  <span class="source-keyword">return</span> event;
+}</code></pre>
+        </figure>
+      </section>
+
+      <section class="slide source-slide" data-title="Hogyan működik az idővonal?" data-chapter="01 · Mit csináltunk">
+        <h2 class="title rise">Hogyan működik az idővonal?</h2>
+        <p class="lead rise">
+          A kézi léptetés elmenti a pillanatképet. Visszanézéskor a léptetés a mentett képek között halad.
+        </p>
+        <figure class="source-file pf rise">
+          <figcaption>components/use-simulation.ts:172</figcaption>
+          <pre
+            class="code source-code"
+          ><code><span class="source-keyword">function</span> <span class="source-function">step</span>() {
+  <span class="source-comment">// Visszanézés közben a lépés csak az idővonalon halad előre, a gépet nem lépteti.</span>
+<span class="source-focus">  <span class="source-keyword">if</span> (viewIndex <span class="source-operator">!==</span> <span class="source-literal">null</span>) <span class="source-keyword">return</span> <span class="source-function">seek</span>(viewIndex <span class="source-operator">+</span> <span class="source-literal">1</span>);</span>
+  <span class="source-keyword">const</span> current <span class="source-operator">=</span> <span class="source-function">ensureMachine</span>();
+  <span class="source-keyword">if</span> (<span class="source-operator">!</span>current) <span class="source-keyword">return</span>;
+  <span class="source-keyword">const</span> next <span class="source-operator">=</span> <span class="source-function">advance</span>(current, <span class="source-operator">++</span>motionId.current, map.cols, delay);
+  <span class="source-function">setMotion</span>(next.motion);
+  <span class="source-function">setSnapshot</span>(next.snapshot);
+<span class="source-focus">  <span class="source-function">setHistory</span>((previous) <span class="source-operator">=&gt;</span> [...previous, next.snapshot]);</span>
+  <span class="source-function">setPlaying</span>(<span class="source-literal">false</span>);
+  <span class="source-function">reportIfEnded</span>(next.snapshot, onRunEnd.current, { code<span class="source-operator">:</span> runCode.current, mapId<span class="source-operator">:</span> publishedMapId });
+}
+
+<span class="source-comment">/** Az idővonal egy pontjára ugrik (0 = indulás); az utolsó pont az élő állapot. A lejátszás megáll. */</span>
+<span class="source-keyword">function</span> <span class="source-function">seek</span>(index<span class="source-operator">:</span> <span class="source-keyword">number</span>) {
+  <span class="source-function">setPlaying</span>(<span class="source-literal">false</span>);
+  <span class="source-keyword">const</span> last <span class="source-operator">=</span> history.length <span class="source-operator">-</span> <span class="source-literal">1</span>;
+  <span class="source-keyword">const</span> target <span class="source-operator">=</span> Math.<span class="source-function">max</span>(<span class="source-literal">0</span>, Math.<span class="source-function">min</span>(index, last));
+<span class="source-focus">  <span class="source-function">setViewIndex</span>(target <span class="source-operator">&gt;</span><span class="source-operator">=</span> last <span class="source-operator">?</span> <span class="source-literal">null</span> <span class="source-operator">:</span> target);</span>
+}</code></pre>
+        </figure>
+      </section>
+
+      <section
+        class="slide source-slide"
+        data-title="Ki számolja a ranglista eredményét?"
+        data-chapter="01 · Mit csináltunk"
+      >
+        <h2 class="title rise">Ki számolja a ranglista eredményét?</h2>
+        <p class="lead rise">
+          A Convex-függvény újrafuttatja a kódot a tárolt pályán, és csak javuláskor írja át a játékos rekordját.
+        </p>
+        <figure class="source-file pf rise">
+          <figcaption>convex/results.ts:47</figcaption>
+          <pre
+            class="code source-code"
+          ><code><span class="source-focus"><span class="source-keyword">const</span> scored <span class="source-operator">=</span> <span class="source-function">scoreProgram</span>(args.code, parsedMap.map);</span>
+<span class="source-keyword">if</span> (<span class="source-operator">!</span>scored.ok) <span class="source-keyword">throw</span> <span class="source-function">resultError</span>(<span class="source-string">"syntax"</span>);
+<span class="source-keyword">const</span> { run } <span class="source-operator">=</span> scored;
+
+<span class="source-keyword">const</span> previous <span class="source-operator">=</span> <span class="source-keyword">await</span> <span class="source-function">bestResult</span>(ctx, args.mapId, userId);
+<span class="source-focus"><span class="source-keyword">const</span> improved <span class="source-operator">=</span> <span class="source-operator">!</span>previous <span class="source-operator">||</span> <span class="source-function">isBetterScore</span>(run, previous);</span>
+<span class="source-keyword">if</span> (improved) {
+  <span class="source-keyword">const</span> fields <span class="source-operator">=</span> {
+    gold<span class="source-operator">:</span> run.gold,
+    steps<span class="source-operator">:</span> run.steps,
+    rank<span class="source-operator">:</span> <span class="source-function">scoreRank</span>(run),
+    errorCode<span class="source-operator">:</span> run.errorCode,
+    code<span class="source-operator">:</span> args.code,
+  };
+  <span class="source-comment">// Csere, nem módosítás: így a sor létrehozási ideje az, amikor ezt a legjobb eredményt elérte, és a</span>
+  <span class="source-comment">// ranglistán holtversenyben a korábban elért eredmény áll elöl.</span>
+  <span class="source-keyword">if</span> (previous) <span class="source-keyword">await</span> ctx.db.<span class="source-function">delete</span>(previous._id);
+<span class="source-focus">  <span class="source-keyword">await</span> ctx.db.<span class="source-function">insert</span>(<span class="source-string">"results"</span>, { mapId<span class="source-operator">:</span> args.mapId, userId, ...fields });</span>
+}
+<span class="source-keyword">const</span> best <span class="source-operator">=</span> improved <span class="source-operator">?</span> run <span class="source-operator">:</span> previous<span class="source-operator">!</span>;
+<span class="source-keyword">return</span> { run, best<span class="source-operator">:</span> { gold<span class="source-operator">:</span> best.gold, steps<span class="source-operator">:</span> best.steps }, improved };</code></pre>
+        </figure>
+      </section>
+
       <!-- ============================================================ Ranglista -->
       <section class="slide" data-title="Ranglista" data-chapter="01 · Mit csináltunk">
         <div class="duo">

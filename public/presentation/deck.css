@@ -420,6 +420,7 @@ body {
   font-family: var(--font-tiny);
   font-size: 30px;
   color: var(--muted-foreground);
+  white-space: nowrap;
 }
 .page-number b {
   font-weight: 400;
@@ -926,6 +927,61 @@ img[data-skin="bence"] {
   background: var(--code);
   border-left: 4px solid var(--foreground);
   counter-reset: line;
+}
+.source-slide .title {
+  font-size: 72px;
+}
+.source-slide .lead {
+  max-width: none;
+  margin-top: 16px;
+  font-size: 28px;
+}
+.source-file {
+  --u: 2px;
+  margin: 32px 0 0;
+}
+.source-file figcaption {
+  padding: 14px 28px;
+  font: 22px/1.2 var(--font-mono);
+  color: var(--muted-foreground);
+  border-bottom: 2px solid var(--border);
+}
+.source-code {
+  margin: 0;
+  padding: 18px 26px;
+  border-left: 0;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.source-code code {
+  font: inherit;
+}
+.source-focus {
+  display: inline-block;
+  min-width: 100%;
+  background: var(--code-highlight);
+  box-shadow: -4px 0 var(--primary);
+}
+.source-keyword {
+  color: var(--primary);
+}
+.source-string {
+  color: #b6d7a8;
+}
+.source-literal {
+  color: #d7bcf5;
+}
+.source-type {
+  color: #8edbcf;
+}
+.source-function {
+  color: #aecbfa;
+}
+.source-operator {
+  color: #c9c1b4;
+}
+.source-comment {
+  color: var(--muted-foreground);
 }
 .code .ln {
   position: relative;
