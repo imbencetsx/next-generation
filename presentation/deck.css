@@ -1747,10 +1747,10 @@ img[data-skin="bence"] {
 .crew-figures .robot {
   --size: 256px;
 }
-.crew-figures .art {
-  --w: 200px;
-  --h: 200px;
+.crew-portrait {
+  flex-shrink: 0;
   margin-bottom: 16px;
+  object-fit: cover;
 }
 .crew-text {
   display: grid;
